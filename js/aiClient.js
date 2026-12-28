@@ -85,11 +85,14 @@ async function callViaProxy({ proxyUrl, provider, model }, systemPrompt, userPro
   if (!res.ok) {
     throw new Error(data?.error || `Lỗi AI Proxy HTTP ${res.status}`);
   }
-  if (!data.text) throw new Error('AI Proxy trả về phản hồi rỗng.');
-  return data.text;
+  if (data.text === undefined || data.text === null || data.text === '') {
+    throw new Error('AI Proxy trả về phản hồi rỗng.');
+  }
+  const normalizedText = typeof data.text === 'string' ? data.text : JSON.stringify(data.text);
+  return { text: normalizedText, provider: data.provider || 'cloudflare-ai', model: data.model || model };
 }
 
-export async function generateAiText({ systemPrompt, userPrompt, expectJson = false, overrideConfig = null }) {
+export async function generateAiWithMeta({ systemPrompt, userPrompt, expectJson = false, overrideConfig = null }) {
   const cfg = overrideConfig || getActiveAiConfig();
   if (!cfg.apiKey && cfg.proxyUrl) {
     return callViaProxy(cfg, systemPrompt, userPrompt, expectJson);
@@ -97,10 +100,14 @@ export async function generateAiText({ systemPrompt, userPrompt, expectJson = fa
   if (!cfg.apiKey && cfg.provider !== 'kiro') {
     throw new Error(`Bạn chưa nhập API Key (hoặc AI Proxy URL) cho ${AI_PROVIDERS[cfg.provider]?.label || cfg.provider}. Vào mục Cài đặt để cấu hình.`);
   }
-  if (cfg.provider === 'gemini') {
-    return callGemini(cfg, systemPrompt, userPrompt, expectJson);
-  }
-  return callOpenAiCompatible(cfg, systemPrompt, userPrompt, expectJson);
+  const text = cfg.provider === 'gemini'
+    ? await callGemini(cfg, systemPrompt, userPrompt, expectJson)
+    : await callOpenAiCompatible(cfg, systemPrompt, userPrompt, expectJson);
+  return { text, provider: cfg.provider, model: cfg.model };
+}
+
+export async function generateAiText(args) {
+  return (await generateAiWithMeta(args)).text;
 }
 
 export async function testAiConnection(overrideConfig) {
@@ -220,12 +227,12 @@ ${studentText}
 
 Hãy chấm cực kỳ sát tiêu chí, chỉ rõ lỗi logic/tính toán/diễn đạt (nếu có). Trả JSON tiếng Việt.`;
 
-  const raw = await generateAiText({ systemPrompt, userPrompt, expectJson: true });
-  const parsed = extractJsonObject(raw);
+  const res = await generateAiWithMeta({ systemPrompt, userPrompt, expectJson: true });
+  const parsed = extractJsonObject(res.text);
   return {
     isLocalFallback: false,
-    provider: cfg.provider,
-    model: cfg.model,
+    provider: res.provider,
+    model: res.model,
     totalScore: Number(parsed.totalScore) || 0,
     maxScore: Number(parsed.maxScore) || 10,
     level: parsed.level || 'Đã chấm',

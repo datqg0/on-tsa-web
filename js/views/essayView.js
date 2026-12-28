@@ -9,7 +9,6 @@ export function renderEssayView(selectedId = null) {
   const s = loadState();
   const ai = getActiveAiConfig();
   const aiReady = Boolean(ai.apiKey || ai.proxyUrl || ai.provider === 'kiro');
-  const viaLabel = (!ai.apiKey && ai.proxyUrl) ? ' · Proxy' : '';
   const myHistory = s.essayHistory.slice(0, 6);
 
   return `
@@ -19,7 +18,7 @@ export function renderEssayView(selectedId = null) {
         <p>TSA không có tự luận. Phần này là bài tập thêm, giúp em nghĩ chặt hơn cho Đọc hiểu và Khoa học.</p>
       </div>
       <a class="btn btn-sm ${aiReady ? 'btn-green' : 'btn-orange'}" href="#/cai-dat">
-        ${icon('key')} ${aiReady ? `Đang dùng: ${ai.provider.toUpperCase()}${viaLabel} · ${escapeHtml(ai.model)}` : 'Chưa nhập API Key (đang chấm cục bộ)'}
+        ${icon('key')} ${aiReady ? ((!ai.apiKey && ai.proxyUrl) ? 'AI sẵn sàng · Cloudflare Workers AI' : `Đang dùng: ${ai.provider.toUpperCase()} · ${escapeHtml(ai.model)}`) : 'Chưa nhập API Key (đang chấm cục bộ)'}
       </a>
     </div>
 
@@ -67,7 +66,7 @@ export function renderEssayView(selectedId = null) {
 
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center;">
             <button type="button" class="btn btn-primary" id="btn-grade-essay" data-prompt-id="${active.id}">
-              ${icon('sparkle')} ${aiReady ? `Chấm bài bằng ${ai.provider.toUpperCase()}` : 'Chấm thử sơ bộ (cục bộ)'}
+              ${icon('sparkle')} ${aiReady ? ((!ai.apiKey && ai.proxyUrl) ? 'Chấm bài bằng AI (Cloudflare)' : `Chấm bài bằng ${ai.provider.toUpperCase()}`) : 'Chấm thử sơ bộ (cục bộ)'}
             </button>
             <button type="button" class="btn btn-outline" id="btn-toggle-model-answer">Xem bài mẫu tham khảo</button>
             ${!aiReady ? `<a href="#/cai-dat" style="font-size:14px;">Nhập Gemini Key miễn phí để AI chấm sâu</a>` : ''}

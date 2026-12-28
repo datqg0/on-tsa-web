@@ -8,9 +8,8 @@ export const APP_CONFIG = {
   // Để đăng nhập Google + lưu tiến trình Google Drive chạy mặc định cho mọi người sau khi deploy,
   // dán OAuth 2.0 Web Client ID (công khai, KHÔNG phải secret) vào đây:
   defaultGoogleClientId: '',
-  // Tùy chọn: URL Cloudflare Worker AI Proxy (xem worker/ai-proxy.js) để chấm bài bằng AI
-  // mà KHÔNG lộ API Key Gemini / Groq / Kiro trên GitHub Pages!
-  defaultProxyUrl: '',
+  // URL Cloudflare Worker AI Proxy đã deploy (chạy miễn phí bằng Workers AI; tự nâng cấp khi thêm GEMINI/GROQ/KIRO secret)
+  defaultProxyUrl: 'https://on-tsa-ai-proxy.datqg0.workers.dev',
   // Ngày thi mục tiêu mặc định: đợt 3 năm 2027
   defaultTargetExamDate: '2027-05-22',
 };

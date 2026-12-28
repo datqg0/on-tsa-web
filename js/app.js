@@ -473,11 +473,12 @@ function bindSettingsHandlers(main) {
 
   main.querySelector('#btn-test-ai')?.addEventListener('click', async () => {
     const data = collect();
-    saveSettings(data);
+    const proxyUrl = main.querySelector('#cfg-proxy-url')?.value.trim() || '';
+    saveSettings({ ...data, proxyUrl });
     syncChrome();
     const resBox = main.querySelector('#ai-test-result');
-    resBox.innerHTML = `<div class="alert alert-info">Đang gửi yêu cầu kiểm tra tới ${escapeHtml(data.provider.toUpperCase())}...</div>`;
-    const activeCfg = { provider: data.provider, ...data.providers[data.provider] };
+    resBox.innerHTML = `<div class="alert alert-info">Đang gửi yêu cầu kiểm tra tới ${escapeHtml(data.providers[data.provider].apiKey ? data.provider.toUpperCase() : 'AI PROXY')}...</div>`;
+    const activeCfg = { provider: data.provider, ...data.providers[data.provider], proxyUrl };
     try {
       const r = await testAiConnection(activeCfg);
       resBox.innerHTML = `<div class="alert alert-ok">✓ Kết nối thành công (${r.latencyMs} ms) · Phản hồi: "${escapeHtml(r.reply)}"</div>`;
