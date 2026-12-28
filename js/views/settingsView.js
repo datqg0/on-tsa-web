@@ -93,15 +93,19 @@ export function renderSettingsView() {
       <!-- Cột phải: Google OAuth + Backup -->
       <div style="display:flex;flex-direction:column;gap:16px;">
         <div class="card">
-          <h3 style="margin:0 0 8px;font-size:16px;">${icon('google')} Cấu hình Google Login</h3>
-          <p style="margin:0 0 10px;font-size:14px;color:var(--text-muted);">
-            Tạo OAuth 2.0 Web Client ID trên Google Cloud Console, thêm domain hiện tại (<code>${escapeHtml(location.origin)}</code>) vào <em>Authorized JavaScript origins</em>, rồi dán vào đây:
+          <h3 style="margin:0 0 8px;font-size:16px;">${icon('layers')} Kết nối Supabase (Lưu tiến độ)</h3>
+          <p style="margin:0 0 10px;font-size:13px;color:var(--text-muted);">
+            Toàn bộ tiến độ học, kết quả thi, sổ lỗi sai và bài tự luận được lưu vào bảng Postgres <code>public.user_progress</code> (bảo vệ bằng RLS riêng từng user). Publishable key là khóa công khai an toàn cho frontend.
           </p>
           <div class="form-field">
-            <label for="cfg-google-cid">Google OAuth Web Client ID</label>
-            <input type="text" id="cfg-google-cid" value="${escapeHtml(s.googleClientId || '')}" placeholder="123456789-abc.apps.googleusercontent.com">
+            <label for="cfg-sb-url">Supabase Project URL</label>
+            <input type="url" id="cfg-sb-url" value="${escapeHtml(s.supabaseUrl || '')}" placeholder="https://xxxx.supabase.co">
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-save-google-cid">Lưu Google Client ID</button>
+          <div class="form-field">
+            <label for="cfg-sb-key">Supabase Publishable Key</label>
+            <input type="text" id="cfg-sb-key" value="${escapeHtml(s.supabaseKey || '')}" placeholder="sb_publishable_...">
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-save-supabase">Lưu cấu hình Supabase</button>
         </div>
 
         <div class="card">

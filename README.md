@@ -34,16 +34,13 @@ npm run validate   # cần Python với sympy, numpy, scipy: tính lại đáp �
 
 ---
 
-## Bật Đăng nhập Google (OAuth 2.0 Web Client ID)
+## Lưu dữ liệu trên Supabase Postgres (đã bỏ Google Drive)
 
-1. Mở [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials).
-2. Tạo Project mới → cấu hình **OAuth consent screen** (External).
-3. Bấm **Create Credentials → OAuth client ID → Web application**.
-4. Thêm vào **Authorized JavaScript origins**:
-   - `http://127.0.0.1:4173`
-   - `http://localhost:4173`
-   - `https://<ten-github>.github.io` (hoặc domain Vercel/Netlify của bạn)
-5. Dán Client ID vào trang **Cài đặt (`#/cai-dat`)** hoặc gán vào `defaultGoogleClientId` trong [`js/config.js`](./js/config.js) rồi push lên GitHub.
+Toàn bộ tiến độ học, kết quả thi, sổ lỗi sai, lộ trình và lịch sử tự luận được lưu tại bảng `public.user_progress` trên dự án Supabase **`on-tsa-web`** (`ap-southeast-1`, bảo vệ bằng Row Level Security theo `auth.uid() = user_id`; vai trò `anon` bị khóa hoàn toàn). Schema SQL nằm tại [`supabase/migrations/20261228_create_user_progress_table.sql`](./supabase/migrations/20261228_create_user_progress_table.sql).
+
+- **Email & mật khẩu:** hoạt động ngay trên `#/dang-nhap` và `#/dang-ky`.
+- **Google Login qua Supabase (tùy chọn):** mở Supabase Dashboard → *Authentication → Providers → Google* → bật *Enabled*, dán Google Client ID & Client Secret, thêm `https://pftyxqfwknyqaraxrcol.supabase.co/auth/v1/callback` vào *Authorized redirect URIs* bên Google Cloud Console, và đặt *Site URL* trên Supabase thành `https://datqg0.github.io/on-tsa-web/`.
+- **AI chấm bài miễn phí:** chạy qua Cloudflare Worker `https://on-tsa-ai-proxy.datqg0.workers.dev` (Workers AI `@cf/meta/llama-3.3-70b-instruct-fp8-fast`, không lộ API key). Có thể thêm secret `GEMINI_API_KEY` / `GROQ_API_KEY` / `KIRO_API_KEY` trên Cloudflare Dashboard để nâng cấp model bất cứ lúc nào.
 
 ---
 

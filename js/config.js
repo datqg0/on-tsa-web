@@ -5,9 +5,10 @@
 export const APP_CONFIG = {
   appName: 'ÔnTSA.vn',
   version: '2.0.0',
-  // OAuth 2.0 Web Client ID công khai (dùng chung dự án Google Cloud với it-cam-gpu, đã authorize https://datqg0.github.io)
-  // Mỗi web lưu file JSON riêng trong Drive appDataFolder (on-tsa-progress.json vs it-cam-gpu-progress.json)
-  defaultGoogleClientId: '637857727906-5g6c53q3h0fbcs1u38hqp92c2tb5rm2l.apps.googleusercontent.com',
+  // Dự án Supabase công khai để đăng nhập & lưu tiến trình vào Postgres (bảo vệ bằng RLS chặt chẽ).
+  // Publishable key là khóa công khai dành cho frontend (KHÔNG phải service_role secret).
+  defaultSupabaseUrl: 'https://pftyxqfwknyqaraxrcol.supabase.co',
+  defaultSupabaseKey: 'sb_publishable_lWmU_-5pNLLCkouHtsAweg_0Qkg6XPM',
   // URL Cloudflare Worker AI Proxy đã deploy (chạy miễn phí bằng Workers AI; tự nâng cấp khi thêm GEMINI/GROQ/KIRO secret)
   defaultProxyUrl: 'https://on-tsa-ai-proxy.datqg0.workers.dev',
   // Ngày thi mục tiêu mặc định: đợt 3 năm 2027

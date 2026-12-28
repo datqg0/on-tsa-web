@@ -43,17 +43,17 @@ npx wrangler deploy</pre>
       <div class="alert alert-warn">
         ${icon('alert')} <strong>Bảo mật:</strong> Tuyệt đối KHÔNG dán API key thật vào code hoặc GitHub Actions build của GitHub Pages public — mọi key nằm trong JS tĩnh đều bị người khác xem trộm và bị Google/Groq thu hồi ngay.
       </div></details>
-    <details><summary>Bật đăng nhập Google &amp; lưu tiến trình lên Google Drive</summary><ol>
-        <li>Truy cập <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noreferrer">Google Cloud Console → Google Drive API</a> và bấm <strong>Enable</strong>.</li>
-        <li>Vào <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noreferrer">APIs &amp; Services → Credentials</a>, cấu hình <strong>OAuth consent screen</strong> (External, thêm email của bạn làm Test user).</li>
-        <li>Bấm <strong>Create Credentials → OAuth client ID</strong> → chọn <strong>Web application</strong>.</li>
-        <li>Tại <strong>Authorized JavaScript origins</strong>, thêm đủ các URL sau:
-          <pre class="code-block">https://datqg0.github.io
-http://127.0.0.1:4173
-http://127.0.0.1:4175
-http://localhost:4173</pre>
+    <details><summary>Quản lý dữ liệu Supabase &amp; bật Google Login</summary><ol>
+        <li>Dữ liệu tiến độ của mọi học viên được lưu trong bảng <code>public.user_progress</code> trên dự án Supabase <code>on-tsa-web</code> (region Singapore, RLS khóa chặt theo <code>auth.uid() = user_id</code>).</li>
+        <li>Đăng nhập bằng <strong>Email &amp; mật khẩu</strong> hoạt động ngay lập tức.</li>
+        <li>Để bật thêm nút <strong>Đăng nhập Google qua Supabase</strong>:
+          <ul>
+            <li>Mở <a href="https://supabase.com/dashboard/project/pftyxqfwknyqaraxrcol/auth/providers" target="_blank" rel="noreferrer">Supabase → Authentication → Providers → Google</a> và bật <strong>Enabled</strong>.</li>
+            <li>Dán Google OAuth Client ID (<code>637857727906-5g6c53q3h0fbcs1u38hqp92c2tb5rm2l.apps.googleusercontent.com</code>) và Client Secret lấy từ Google Cloud Console.</li>
+            <li>Trong Google Cloud Console → <em>Authorized redirect URIs</em>, thêm: <code>https://pftyxqfwknyqaraxrcol.supabase.co/auth/v1/callback</code>.</li>
+            <li>Trong Supabase → <em>URL Configuration</em>, đặt Site URL: <code>https://datqg0.github.io/on-tsa-web/</code> và thêm vào Redirect URLs.</li>
+          </ul>
         </li>
-        <li>Copy <strong>Client ID</strong> (dạng <code>123456-xxx.apps.googleusercontent.com</code>), dán vào mục <a href="#/cai-dat">Cài đặt → Google Login</a> hoặc điền vào <code>defaultGoogleClientId</code> trong <code>js/config.js</code> rồi push lại lên GitHub!</li>
       </ol></details>
     <details><summary>Đưa web lên mạng miễn phí</summary><p>Vì ÔnTSA.vn là web tĩnh thuần HTML/CSS/ES Modules (có sẵn file <code>.nojekyll</code>, không cần build), bạn có thể deploy trong chưa đầy 1 phút:</p>
       <ul>

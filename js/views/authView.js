@@ -1,12 +1,13 @@
-// Trang Đăng nhập thẻ trắng giữa màn hình + Đăng nhập Google thật (Google Identity Services)
-import { getCurrentUser, getGoogleClientId, loadState } from '../storage.js';
-import { getDriveStatus, hasDriveConnected } from '../driveSync.js';
+// Trang Đăng nhập / Đăng ký lưu trực tiếp trên Supabase (Postgres + RLS, bỏ Google Drive)
+import { getCurrentUser, getSupabaseConfig, loadState } from '../storage.js';
+import { getCloudStatus, hasSupabaseSession } from '../supabaseSync.js';
 import { icon } from '../icons.js';
 import { escapeHtml } from '../mathFormat.js';
 
 export function renderAuthView(mode = 'login') {
   const user = getCurrentUser();
-  const clientId = getGoogleClientId();
+  const sb = getSupabaseConfig();
+  const sbReady = Boolean(sb.url && sb.key);
 
   if (user) {
     const s = loadState();
@@ -16,9 +17,8 @@ export function renderAuthView(mode = 'login') {
     const avatar = user.picture
       ? `<img src="${escapeHtml(user.picture)}" alt="${escapeHtml(user.name)}">`
       : escapeHtml(user.name.charAt(0).toUpperCase());
-
-    const driveStatus = getDriveStatus();
-    const driveReady = hasDriveConnected();
+    const status = getCloudStatus();
+    const sessionOk = hasSupabaseSession();
 
     return `
       <div class="auth-wrap" style="max-width:540px;">
@@ -27,7 +27,7 @@ export function renderAuthView(mode = 'login') {
           <div>
             <h1 style="text-align:left;margin:0;font-size:20px;">${escapeHtml(user.name)}</h1>
             <div style="font-size:14px;color:var(--text-muted);">
-              ${user.provider === 'google' ? `${icon('checkCircle')} Google: ${escapeHtml(user.email)}` : user.provider === 'guest' ? 'Tài khoản khách (lưu cục bộ)' : 'Tài khoản nội bộ (lưu cục bộ)'}
+              ${user.provider === 'supabase' ? `${icon('checkCircle')} Supabase: ${escapeHtml(user.email)}` : user.provider === 'guest' ? 'Tài khoản khách (lưu cục bộ trên máy)' : 'Tài khoản cục bộ trên máy'}
             </div>
           </div>
         </div>
@@ -38,27 +38,27 @@ export function renderAuthView(mode = 'login') {
           <div class="stat-card" style="padding:10px;justify-content:center;text-align:center;"><div><div class="stat-val">${essaysDone}</div><div class="stat-lbl">Bài tự luận</div></div></div>
         </div>
 
-        ${user.provider === 'google' ? `
-          <div class="alert ${driveStatus.state === 'error' ? 'alert-error' : driveReady ? 'alert-ok' : 'alert-warn'}" style="font-size:13px;">
+        ${user.provider === 'supabase' ? `
+          <div class="alert ${status.state === 'error' ? 'alert-error' : sessionOk ? 'alert-ok' : 'alert-warn'}" style="font-size:13px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
               <div>
-                <strong>Google Drive Sync:</strong> <span id="drive-status-label">${escapeHtml(driveStatus.message)}</span><br>
-                <small style="opacity:.85;">File lưu riêng: <code>on-tsa-progress.json</code> (không bao giờ đồng bộ API key).</small>
+                <strong>Supabase Postgres Sync:</strong> <span id="cloud-status-label">${escapeHtml(status.message)}</span><br>
+                <small style="opacity:.85;">Bảng: <code>public.user_progress</code> (bảo vệ RLS riêng theo tài khoản, không lưu API key AI).</small>
               </div>
-              ${driveReady
-                ? `<button type="button" class="btn btn-green btn-sm" id="btn-drive-sync-now">${icon('refresh')} Đồng bộ ngay</button>`
-                : `<button type="button" class="btn btn-primary btn-sm" id="btn-google-drive-login">${icon('google')} Kết nối lại Drive</button>`}
+              ${sessionOk
+                ? `<button type="button" class="btn btn-green btn-sm" id="btn-cloud-sync-now">${icon('refresh')} Đồng bộ ngay</button>`
+                : `<button type="button" class="btn btn-primary btn-sm" id="btn-logout">Đăng nhập lại</button>`}
             </div>
           </div>
         ` : `
           <div class="alert alert-info" style="font-size:14px;">
-            Mọi tiến độ học, kết quả thi, lộ trình và sổ lỗi sai được tách riêng cho tài khoản <strong>${escapeHtml(user.email || user.name)}</strong> trong trình duyệt. Bạn có thể xuất/nhập JSON sao lưu ở mục Cài đặt.
+            Mọi tiến độ hiện lưu cục bộ cho <strong>${escapeHtml(user.name)}</strong>. Đăng xuất rồi tạo tài khoản Email / Google trên <strong>Supabase</strong> để đồng bộ giữa mọi thiết bị!
           </div>
         `}
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
           <a class="btn btn-primary" href="#/">Tiếp tục học</a>
-          <a class="btn btn-outline" href="#/cai-dat">Cài đặt AI &amp; Backup</a>
+          <a class="btn btn-outline" href="#/cai-dat">Cài đặt AI &amp; Supabase</a>
           <button type="button" class="btn btn-danger" id="btn-logout" style="margin-left:auto;">Đăng xuất</button>
         </div>
       </div>
@@ -70,48 +70,41 @@ export function renderAuthView(mode = 'login') {
       <div style="text-align:center;margin-bottom:10px;">
         <span class="brand-word" style="font-size:26px;">ÔnTSA<span class="dot">.vn</span></span>
       </div>
-      <h1>${mode === 'register' ? 'Tạo tài khoản ôn thi' : 'Đăng nhập'}</h1>
-      <p class="auth-sub">Lưu tiến độ lộ trình, sổ lỗi sai và lịch sử bài tự luận AI theo từng tài khoản.</p>
+      <h1>${mode === 'register' ? 'Tạo tài khoản Supabase' : 'Đăng nhập'}</h1>
+      <p class="auth-sub">Lưu tiến độ học, điểm thi, lộ trình &amp; sổ lỗi sai trực tiếp vào <strong>Supabase Postgres</strong>.</p>
 
-      <!-- Nút Đăng nhập Google + Lưu tiến trình lên Google Drive appDataFolder -->
-      ${clientId ? `
-        <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px;padding:11px 14px;font-weight:700;" id="btn-google-drive-login">
-          ${icon('google')} Đăng nhập với Google (tự lưu Drive)
+      ${sbReady ? `
+        <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px;padding:11px 14px;font-weight:700;" id="btn-supabase-google">
+          ${icon('google')} Đăng nhập Google (qua Supabase)
         </button>
-        <div style="text-align:center;font-size:12.5px;color:var(--green-dark);margin-bottom:8px;">✓ Tự động đồng bộ tiến trình vào Google Drive riêng (<code>appDataFolder/on-tsa-progress.json</code>)</div>
-      ` : `
-        <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px;" id="btn-google-setup-toggle">
-          ${icon('google')} Đăng nhập Google &amp; Lưu Drive (cần Client ID)
-        </button>
-        <div id="google-inline-setup" class="alert alert-warn" style="font-size:13px;" hidden>
-          Để kích hoạt <strong>Đăng nhập Google + tự lưu tiến trình lên Drive</strong>, bật <em>Google Drive API</em> trên Google Cloud Console rồi dán OAuth 2.0 Web Client ID vào ô bên dưới (hoặc trong <code>js/config.js</code>):
-          <div style="display:flex;gap:6px;margin-top:8px;">
-            <input type="text" id="inline-google-cid" placeholder="123456789-xxx.apps.googleusercontent.com" style="flex:1;padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-save-inline-cid">Lưu</button>
-          </div>
-          <div style="margin-top:6px;"><a href="#/huong-dan">Xem hướng dẫn bật Drive API &amp; Client ID</a></div>
-        </div>
-      `}
-
-      <div class="divider-text">hoặc đăng nhập nhanh cục bộ</div>
+        <div id="sb-google-hint" class="alert alert-warn" style="font-size:12.5px;" hidden></div>
+        <div class="divider-text">hoặc bằng Email &amp; mật khẩu (Supabase)</div>
+      ` : `<div class="alert alert-warn" style="font-size:13px;">Chưa cấu hình Supabase URL/Key trong <a href="#/cai-dat">Cài đặt</a>.</div>`}
 
       <form id="auth-form" data-mode="${mode}">
+        ${mode === 'register' ? `
+          <div class="form-field">
+            <label for="auth-display-name">Tên hiển thị</label>
+            <input id="auth-display-name" type="text" maxlength="40" placeholder="VD: Minh Đức 2k9">
+          </div>
+        ` : ''}
         <div class="form-field">
-          <label for="auth-name">Tên hiển thị / biệt danh</label>
-          <input id="auth-name" type="text" required minlength="2" maxlength="28" placeholder="VD: Minh Đức 2k9">
+          <label for="auth-email">${sbReady ? 'Email' : 'Tên hiển thị / biệt danh'}</label>
+          <input id="auth-email" type="${sbReady ? 'email' : 'text'}" required placeholder="${sbReady ? 'ten@gmail.com' : 'VD: Minh Đức 2k9'}">
         </div>
         <div class="form-field">
-          <label for="auth-pass">Mật khẩu (tối thiểu 4 ký tự)</label>
-          <input id="auth-pass" type="password" required minlength="4" placeholder="••••••••">
+          <label for="auth-pass">Mật khẩu (tối thiểu 6 ký tự)</label>
+          <input id="auth-pass" type="password" required minlength="${sbReady ? '6' : '4'}" placeholder="••••••••">
         </div>
         <div id="auth-error" class="alert alert-error" hidden></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">
-          ${mode === 'register' ? 'Đăng ký tài khoản' : 'Đăng nhập'}
+        <div id="auth-ok" class="alert alert-ok" hidden></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;" id="btn-auth-submit">
+          ${mode === 'register' ? 'Đăng ký & lưu lên Supabase' : 'Đăng nhập & đồng bộ Supabase'}
         </button>
       </form>
 
       <button type="button" class="btn btn-outline" id="btn-guest-login" style="width:100%;margin-top:10px;">
-        Vào học thử ngay (Tài khoản khách)
+        Học thử không cần tài khoản (lưu trên máy)
       </button>
 
       <div style="text-align:center;margin-top:16px;font-size:14px;color:var(--text-muted);">

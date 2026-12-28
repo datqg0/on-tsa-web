@@ -66,6 +66,7 @@ function emptyState() {
 
 function ownerKey(user) {
   if (!user) return '';
+  if (user.provider === 'supabase' && user.id) return `sb:${user.id}`;
   if (user.provider === 'google' && user.id) return `g:${user.id}`;
   return `u:${String(user.name || '').toLowerCase()}`;
 }
@@ -114,7 +115,7 @@ function saveState(state, { silent = false } = {}) {
   } catch {
     // localStorage đầy hoặc bị khoá
   }
-  if (!silent && rest.user?.provider === 'google' && typeof onProgressSavedCb === 'function') {
+  if (!silent && rest.user?.provider === 'supabase' && typeof onProgressSavedCb === 'function') {
     onProgressSavedCb();
   }
 }
@@ -146,7 +147,8 @@ function adoptAnonymousIfEmpty(state, newKey) {
 export function loadSettings() {
   const defaults = {
     provider: 'gemini',
-    googleClientId: APP_CONFIG.defaultGoogleClientId || '',
+    supabaseUrl: APP_CONFIG.defaultSupabaseUrl || '',
+    supabaseKey: APP_CONFIG.defaultSupabaseKey || '',
     proxyUrl: APP_CONFIG.defaultProxyUrl || '',
     providers: {
       gemini: { apiKey: '', model: AI_PROVIDERS.gemini.defaultModel, baseUrl: AI_PROVIDERS.gemini.defaultBaseUrl },
@@ -201,9 +203,31 @@ export function getActiveAiConfig() {
   };
 }
 
-export function getGoogleClientId() {
+export function getSupabaseConfig() {
   const s = loadSettings();
-  return (s.googleClientId || APP_CONFIG.defaultGoogleClientId || '').trim();
+  return {
+    url: (s.supabaseUrl || APP_CONFIG.defaultSupabaseUrl || '').trim(),
+    key: (s.supabaseKey || APP_CONFIG.defaultSupabaseKey || '').trim(),
+  };
+}
+
+export function loginWithSupabaseUser(profile) {
+  if (!profile?.id) throw new Error('Thiếu mã tài khoản Supabase.');
+  const raw = readRawState();
+  const user = {
+    id: profile.id,
+    name: profile.name || (profile.email ? profile.email.split('@')[0] : 'Học viên'),
+    email: profile.email || '',
+    picture: profile.picture || '',
+    provider: 'supabase',
+    avatarColor: colorForName(profile.email || profile.name || profile.id),
+    signedInAt: Date.now(),
+  };
+  const newKey = ownerKey(user);
+  adoptAnonymousIfEmpty(raw, newKey);
+  raw.user = user;
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(raw)); } catch { /* ignore */ }
+  return user;
 }
 
 // ---------- Auth ----------

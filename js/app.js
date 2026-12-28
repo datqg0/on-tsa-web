@@ -9,18 +9,23 @@ import { ALL_QUESTIONS, MOCK_EXAMS, getQuestionById, groupKeyOf } from './data/b
 import { ESSAY_PROMPTS } from './data/essays.js';
 import { AI_PROVIDERS, EXAM_ROUNDS } from './config.js';
 import {
-  loadState, saveSettings, getCurrentUser, getGoogleClientId, getActiveAiConfig, loginWithGoogleCredential, loginWithGoogleProfile, registerLocalAccount,
+  loadState, saveSettings, getCurrentUser, getSupabaseConfig, getActiveAiConfig, loginWithSupabaseUser, registerLocalAccount,
   loginLocalAccount, loginAsGuest, logoutAccount, toggleLessonDone, toggleRoadmapTask, saveEssaySubmission, exportAllDataJson,
   importAllDataJson, clearProgressData, clearDraft, getDueIds, localDay, setPref, setRound,
   setOnProgressSaved, getCurrentProgressSlice, applyMergedProgressSlice,
 } from './storage.js';
 import {
-  requestGoogleDriveSignIn,
-  syncNowWithDrive,
-  scheduleAutoDriveSync,
-  clearDriveSession,
-  onDriveStatusChange,
-} from './driveSync.js';
+  isSupabaseConfigured,
+  fetchSupabaseAuthSettings,
+  getGoogleOAuthRedirectUrl,
+  captureSupabaseRedirectSession,
+  signUpWithSupabaseEmail,
+  signInWithSupabaseEmail,
+  syncNowWithSupabase,
+  scheduleAutoSupabaseSync,
+  clearSupabaseSession,
+  onCloudStatusChange,
+} from './supabaseSync.js';
 import { testAiConnection, gradeEssayWithAi, askAiLessonTutor, askAiStudyPlan } from './aiClient.js';
 import { escapeHtml, renderAiMarkdown } from './mathFormat.js';
 import { icon } from './icons.js';
@@ -40,7 +45,6 @@ import { renderSettingsView } from './views/settingsView.js';
 import { renderAuthView } from './views/authView.js';
 import { renderGuideView } from './views/guideView.js';
 
-let gisRetryId = null;
 let activePhase = 'p1';
 
 function showToast(msg) {
@@ -81,51 +85,9 @@ function parseHash() {
   return { segs: pathPart.split('/').filter(Boolean).map(decodeURIComponent), params: new URLSearchParams(queryPart) };
 }
 
-function mountGoogleSignInButton(attempt = 0) {
-  const slot = document.getElementById('google-btn-slot');
-  const cid = getGoogleClientId();
-  if (!slot || !cid) return;
-
-  if (!window.google?.accounts?.id) {
-    if (attempt < 10) {
-      gisRetryId = setTimeout(() => mountGoogleSignInButton(attempt + 1), 350);
-    } else {
-      slot.innerHTML = `<div class="alert alert-warn" style="width:100%;font-size:12px;">Không tải được script Google Identity Services (kiểm tra kết nối mạng hoặc trình chặn quảng cáo).</div>`;
-    }
-    return;
-  }
-  try {
-    window.google.accounts.id.initialize({
-      client_id: cid,
-      callback: (resp) => {
-        try {
-          const user = loginWithGoogleCredential(resp.credential);
-          syncChrome();
-          showToast(`Đăng nhập Google thành công! Chào ${user.name}.`);
-          location.hash = '#/';
-        } catch (err) {
-          showToast(`Lỗi đăng nhập Google: ${err.message}`);
-        }
-      },
-    });
-    slot.innerHTML = '';
-    window.google.accounts.id.renderButton(slot, {
-      theme: 'outline',
-      size: 'large',
-      text: 'signin_with',
-      shape: 'rectangular',
-      width: 340,
-      locale: 'vi',
-    });
-  } catch (err) {
-    slot.innerHTML = `<div class="alert alert-error" style="width:100%;font-size:12px;">Lỗi khởi tạo Google Login: ${escapeHtml(err.message)}</div>`;
-  }
-}
-
 // ---------- Định tuyến ----------
 function renderRoute() {
   stopRunner();
-  if (gisRetryId) { clearTimeout(gisRetryId); gisRetryId = null; }
   syncChrome();
   const main = document.getElementById('main-content');
   const { segs, params } = parseHash();
@@ -487,10 +449,12 @@ function bindSettingsHandlers(main) {
     }
   });
 
-  main.querySelector('#btn-save-google-cid')?.addEventListener('click', () => {
-    const cid = main.querySelector('#cfg-google-cid')?.value.trim() || '';
-    saveSettings({ googleClientId: cid });
-    showToast(cid ? 'Đã lưu Google Client ID!' : 'Đã xóa Google Client ID.');
+  main.querySelector('#btn-save-supabase')?.addEventListener('click', () => {
+    const supabaseUrl = main.querySelector('#cfg-sb-url')?.value.trim() || '';
+    const supabaseKey = main.querySelector('#cfg-sb-key')?.value.trim() || '';
+    saveSettings({ supabaseUrl, supabaseKey });
+    syncChrome();
+    showToast(supabaseUrl && supabaseKey ? 'Đã lưu cấu hình Supabase!' : 'Đã xóa cấu hình Supabase.');
   });
 
   main.querySelector('#btn-save-proxy')?.addEventListener('click', () => {
@@ -537,67 +501,45 @@ function bindSettingsHandlers(main) {
 }
 
 function bindAuthHandlers(main) {
-  mountGoogleSignInButton();
-
-  const runDriveLogin = async () => {
-    const cid = getGoogleClientId();
-    if (!cid) { showToast('Hãy dán Google OAuth Web Client ID trước.'); return; }
+  main.querySelector('#btn-supabase-google')?.addEventListener('click', async () => {
+    const hint = main.querySelector('#sb-google-hint');
     try {
-      const { profile } = await requestGoogleDriveSignIn(cid);
-      const user = loginWithGoogleProfile(profile);
+      const settings = await fetchSupabaseAuthSettings();
+      if (settings?.external?.google === true) {
+        location.href = getGoogleOAuthRedirectUrl();
+        return;
+      }
+      if (hint) {
+        hint.hidden = false;
+        hint.innerHTML = 'Admin chưa bật nhà cung cấp <strong>Google</strong> trên Supabase Dashboard. Vào <a href="https://supabase.com/dashboard/project/pftyxqfwknyqaraxrcol/auth/providers" target="_blank" rel="noreferrer">Authentication → Providers → Google</a> để bật (hoặc đăng nhập ngay bằng <strong>Email &amp; mật khẩu Supabase</strong> ở dưới).';
+      }
+    } catch (err) {
+      showToast(`Lỗi kiểm tra Google Auth: ${err.message}`);
+    }
+  });
+
+  main.querySelector('#btn-cloud-sync-now')?.addEventListener('click', async () => {
+    try {
+      await syncNowWithSupabase({
+        getLocalProgress: getCurrentProgressSlice,
+        applyMergedProgress: applyMergedProgressSlice,
+        userMeta: getCurrentUser(),
+      });
+      showToast('Đã đồng bộ tiến độ lên Supabase!');
+      renderRoute();
+    } catch (err) {
+      showToast(`Lỗi đồng bộ Supabase: ${err.message}`);
+    }
+  });
+
+  main.querySelectorAll('#btn-logout').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      clearSupabaseSession();
+      logoutAccount();
       syncChrome();
-      showToast(`Đang đồng bộ tiến độ Google Drive cho ${user.name}...`);
-      const res = await syncNowWithDrive({
-        getLocalProgress: getCurrentProgressSlice,
-        applyMergedProgress: applyMergedProgressSlice,
-        userMeta: user,
-      });
-      showToast(res.created ? 'Đã tạo file on-tsa-progress.json trên Google Drive!' : 'Đã hợp nhất & đồng bộ tiến độ từ Google Drive!');
+      showToast('Đã đăng xuất.');
       renderRoute();
-    } catch (err) {
-      showToast(`Google Drive Login: ${err.message}`);
-    }
-  };
-
-  main.querySelector('#btn-google-drive-login')?.addEventListener('click', runDriveLogin);
-
-  main.querySelector('#btn-drive-sync-now')?.addEventListener('click', async () => {
-    const user = getCurrentUser();
-    try {
-      await syncNowWithDrive({
-        getLocalProgress: getCurrentProgressSlice,
-        applyMergedProgress: applyMergedProgressSlice,
-        userMeta: user,
-      });
-      showToast('Đã đồng bộ Google Drive thành công!');
-      renderRoute();
-    } catch (err) {
-      showToast(`Lỗi đồng bộ Drive: ${err.message}`);
-    }
-  });
-
-  main.querySelector('#btn-logout')?.addEventListener('click', () => {
-    clearDriveSession();
-    logoutAccount();
-    syncChrome();
-    showToast('Đã đăng xuất.');
-    renderRoute();
-  });
-
-  main.querySelector('#btn-google-setup-toggle')?.addEventListener('click', () => {
-    const box = main.querySelector('#google-inline-setup');
-    if (box) box.hidden = !box.hidden;
-  });
-
-  main.querySelector('#btn-save-inline-cid')?.addEventListener('click', () => {
-    const cid = main.querySelector('#inline-google-cid')?.value.trim() || '';
-    if (!cid.includes('.apps.googleusercontent.com')) {
-      showToast('Client ID thường kết thúc bằng .apps.googleusercontent.com');
-      return;
-    }
-    saveSettings({ googleClientId: cid });
-    showToast('Đã lưu Google Client ID! Đang bật nút Google...');
-    renderRoute();
+    });
   });
 
   main.querySelector('#btn-guest-login')?.addEventListener('click', () => {
@@ -607,22 +549,64 @@ function bindAuthHandlers(main) {
     location.hash = '#/';
   });
 
-  main.querySelector('#auth-form')?.addEventListener('submit', (e) => {
+  main.querySelector('#auth-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
     const mode = form.dataset.mode;
-    const name = main.querySelector('#auth-name').value;
+    const email = main.querySelector('#auth-email').value.trim();
     const pass = main.querySelector('#auth-pass').value;
-    const res = mode === 'register' ? registerLocalAccount(name, pass) : loginLocalAccount(name, pass);
+    const displayName = main.querySelector('#auth-display-name')?.value.trim() || '';
     const errBox = main.querySelector('#auth-error');
-    if (!res.ok) {
-      errBox.hidden = false;
-      errBox.textContent = res.error;
+    const okBox = main.querySelector('#auth-ok');
+    const submitBtn = main.querySelector('#btn-auth-submit');
+    errBox.hidden = true;
+    okBox.hidden = true;
+
+    if (!isSupabaseConfigured()) {
+      const res = mode === 'register' ? registerLocalAccount(email, pass) : loginLocalAccount(email, pass);
+      if (!res.ok) { errBox.hidden = false; errBox.textContent = res.error; return; }
+      syncChrome();
+      showToast(`Chào ${res.user.name}!`);
+      location.hash = '#/';
       return;
     }
-    syncChrome();
-    showToast(`Chào ${res.user.name}!`);
-    location.hash = '#/';
+
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      if (mode === 'register') {
+        const res = await signUpWithSupabaseEmail(email, pass, displayName);
+        if (res.needsEmailConfirm) {
+          okBox.hidden = false;
+          okBox.textContent = 'Đã gửi email xác nhận từ Supabase! Hãy mở hộp thư bấm link xác nhận rồi quay lại đăng nhập.';
+          return;
+        }
+        const user = loginWithSupabaseUser(res.user);
+        syncChrome();
+        await syncNowWithSupabase({
+          getLocalProgress: getCurrentProgressSlice,
+          applyMergedProgress: applyMergedProgressSlice,
+          userMeta: user,
+        }).catch(() => {});
+        showToast(`Đăng ký Supabase thành công! Chào ${user.name}.`);
+        location.hash = '#/';
+      } else {
+        const profile = await signInWithSupabaseEmail(email, pass);
+        const user = loginWithSupabaseUser(profile);
+        syncChrome();
+        await syncNowWithSupabase({
+          getLocalProgress: getCurrentProgressSlice,
+          applyMergedProgress: applyMergedProgressSlice,
+          userMeta: user,
+        }).catch(() => {});
+        showToast(`Đã đăng nhập & đồng bộ Supabase cho ${user.name}!`);
+        location.hash = '#/';
+      }
+    } catch (err) {
+      errBox.hidden = false;
+      errBox.textContent = err.message;
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 }
 
@@ -686,14 +670,14 @@ function initGlobalSearch() {
 
 // ---------- Khởi động ----------
 setOnProgressSaved(() => {
-  scheduleAutoDriveSync({
+  scheduleAutoSupabaseSync({
     getLocalProgress: getCurrentProgressSlice,
     applyMergedProgress: applyMergedProgressSlice,
     userMeta: getCurrentUser(),
   });
 });
-onDriveStatusChange((st) => {
-  const lbl = document.getElementById('drive-status-label');
+onCloudStatusChange((st) => {
+  const lbl = document.getElementById('cloud-status-label');
   if (lbl) lbl.textContent = st.message;
 });
 document.getElementById('btn-menu')?.addEventListener('click', () => document.body.classList.toggle('menu-open'));
@@ -702,7 +686,22 @@ applyFont();
 initGlobalSearch();
 window.addEventListener('hashchange', renderRoute);
 window.addEventListener('beforeunload', () => stopRunner());
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
+  // Bắt token redirect nếu vừa đăng nhập Google qua Supabase OAuth
+  try {
+    const redirected = await captureSupabaseRedirectSession();
+    if (redirected) {
+      const user = loginWithSupabaseUser(redirected);
+      await syncNowWithSupabase({
+        getLocalProgress: getCurrentProgressSlice,
+        applyMergedProgress: applyMergedProgressSlice,
+        userMeta: user,
+      }).catch(() => {});
+      showToast(`Đã đăng nhập Google & đồng bộ Supabase cho ${user.name}!`);
+    }
+  } catch (err) {
+    showToast(`Lỗi đăng nhập Google: ${err.message}`);
+  }
   renderRoute();
   // KaTeX tải chậm hơn trang thì vẽ lại một lần, trừ khi học sinh đang làm bài
   window.addEventListener('load', () => { if (window.katex && document.querySelector('.math-fallback') && !document.body.classList.contains('exam-mode')) renderRoute(); });
