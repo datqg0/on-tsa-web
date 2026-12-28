@@ -126,15 +126,25 @@ export function normalizeSupabaseUser(u) {
   };
 }
 
-// Xử lý khi Supabase OAuth (Google) redirect quay lại web với #access_token=...
+// Xử lý khi Supabase OAuth (Google) redirect quay lại web với #access_token=... (hoặc ?error=...)
 export async function captureSupabaseRedirectSession() {
   const hash = location.hash || '';
+  const search = location.search || '';
+  const hashParams = new URLSearchParams(hash.replace(/^#/, ''));
+  const queryParams = new URLSearchParams(search.replace(/^\?/, ''));
+
+  const oauthError = hashParams.get('error_description') || queryParams.get('error_description')
+    || hashParams.get('error') || queryParams.get('error');
+  if (oauthError) {
+    history.replaceState(null, '', `${location.pathname}#/dang-nhap`);
+    throw new Error(oauthError.replaceAll('+', ' '));
+  }
+
   if (!hash.includes('access_token=')) return null;
-  const params = new URLSearchParams(hash.replace(/^#/, ''));
-  const accessToken = params.get('access_token');
+  const accessToken = hashParams.get('access_token');
   if (!accessToken) return null;
-  const refreshToken = params.get('refresh_token') || '';
-  const expiresIn = Number(params.get('expires_in') || 3600);
+  const refreshToken = hashParams.get('refresh_token') || '';
+  const expiresIn = Number(hashParams.get('expires_in') || 3600);
 
   // Dọn URL ngay để không lộ token trên thanh địa chỉ / lịch sử
   history.replaceState(null, '', `${location.pathname}${location.search}#/dang-nhap`);

@@ -701,6 +701,10 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   } catch (err) {
     showToast(`Lỗi đăng nhập Google: ${err.message}`);
+    setTimeout(() => {
+      const box = document.getElementById('auth-error');
+      if (box) { box.hidden = false; box.textContent = `Đăng nhập Google thất bại: ${err.message}`; }
+    }, 80);
   }
   renderRoute();
   // KaTeX tải chậm hơn trang thì vẽ lại một lần, trừ khi học sinh đang làm bài
