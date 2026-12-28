@@ -1,9 +1,9 @@
-// Đồng bộ tiến độ học tập ÔnTSA.vn lên Google Drive (OAuth 2.0 Token Client + Drive API v3)
-// Chỉ dùng scope tối thiểu: openid email profile https://www.googleapis.com/auth/drive.file
-// (chỉ đọc/ghi đúng file `on-tsa-progress.json` do chính web này tạo ra, KHÔNG đụng file khác trên Drive,
+// Đồng bộ tiến độ học tập ÔnTSA.vn lên Google Drive appDataFolder (OAuth 2.0 Token Client + Drive API v3)
+// Chỉ dùng scope tối thiểu: openid email profile https://www.googleapis.com/auth/drive.appdata
+// (lưu file JSON ẩn `on-tsa-progress.json` riêng của app — giống it-cam-gpu — KHÔNG đụng file khác trên Drive,
 //  và KHÔNG BAO GIỜ tải API Key cá nhân lên Drive).
 
-const DRIVE_SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.file';
+const DRIVE_SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.appdata';
 const FILE_NAME = 'on-tsa-progress.json';
 const SESSION_TOKEN_KEY = 'on_tsa_drive_token_session_v1';
 
@@ -179,7 +179,7 @@ async function fetchUserInfo(token) {
 
 async function findProgressFile(token) {
   const q = encodeURIComponent(`name = '${FILE_NAME}' and trashed = false`);
-  const url = `https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name,modifiedTime)&pageSize=5`;
+  const url = `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name,modifiedTime)&pageSize=5`;
   const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -203,6 +203,7 @@ async function uploadProgressFile(token, payload, existingFileId = null) {
     name: FILE_NAME,
     mimeType: 'application/json',
     description: 'Tiến độ học tập ÔnTSA.vn (tự động đồng bộ)',
+    ...(existingFileId ? {} : { parents: ['appDataFolder'] }),
   };
   const body =
     `--${boundary}\r\n` +
@@ -233,7 +234,7 @@ async function uploadProgressFile(token, payload, existingFileId = null) {
 }
 
 // Mở popup Google OAuth 2.0 để đăng nhập + cấp quyền lưu tiến độ lên Drive
-export function requestGoogleDriveSignIn(clientId, promptMode = '') {
+export function requestGoogleDriveSignIn(clientId, promptMode = 'select_account') {
   return new Promise((resolve, reject) => {
     if (!clientId) {
       reject(new Error('Chưa cấu hình Google OAuth Web Client ID.'));
@@ -247,10 +248,12 @@ export function requestGoogleDriveSignIn(clientId, promptMode = '') {
       const tokenClient = window.google.accounts.oauth2.initTokenClient({
         client_id: clientId,
         scope: DRIVE_SCOPE,
-        prompt: promptMode,
         callback: async (resp) => {
           if (resp.error) {
-            reject(new Error(resp.error_description || resp.error));
+            const msg = resp.error === 'popup_closed_by_user'
+              ? 'Bạn đã đóng cửa sổ đăng nhập Google.'
+              : (resp.error_description || resp.error);
+            reject(new Error(msg));
             return;
           }
           try {
@@ -265,7 +268,7 @@ export function requestGoogleDriveSignIn(clientId, promptMode = '') {
           reject(new Error(err?.message || 'Người dùng đã đóng cửa sổ đăng nhập Google.'));
         },
       });
-      tokenClient.requestAccessToken();
+      tokenClient.requestAccessToken({ prompt: promptMode });
     } catch (err) {
       reject(err);
     }

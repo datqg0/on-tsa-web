@@ -73,13 +73,12 @@ export function renderAuthView(mode = 'login') {
       <h1>${mode === 'register' ? 'Tạo tài khoản ôn thi' : 'Đăng nhập'}</h1>
       <p class="auth-sub">Lưu tiến độ lộ trình, sổ lỗi sai và lịch sử bài tự luận AI theo từng tài khoản.</p>
 
-      <!-- Nút Đăng nhập Google + Lưu tiến trình lên Google Drive -->
+      <!-- Nút Đăng nhập Google + Lưu tiến trình lên Google Drive appDataFolder -->
       ${clientId ? `
         <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px;padding:11px 14px;font-weight:700;" id="btn-google-drive-login">
-          ${icon('google')} Đăng nhập Google &amp; Lưu lên Drive
+          ${icon('google')} Đăng nhập với Google (tự lưu Drive)
         </button>
-        <div id="google-btn-slot" style="display:flex;justify-content:center;min-height:10px;margin-bottom:6px;"></div>
-        <div style="text-align:center;font-size:12.5px;color:var(--green-dark);margin-bottom:8px;">✓ Google OAuth &amp; Drive Sync sẵn sàng (tự lưu file <code>on-tsa-progress.json</code>)</div>
+        <div style="text-align:center;font-size:12.5px;color:var(--green-dark);margin-bottom:8px;">✓ Tự động đồng bộ tiến trình vào Google Drive riêng (<code>appDataFolder/on-tsa-progress.json</code>)</div>
       ` : `
         <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px;" id="btn-google-setup-toggle">
           ${icon('google')} Đăng nhập Google &amp; Lưu Drive (cần Client ID)

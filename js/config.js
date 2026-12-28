@@ -5,9 +5,9 @@
 export const APP_CONFIG = {
   appName: 'ÔnTSA.vn',
   version: '2.0.0',
-  // Để đăng nhập Google + lưu tiến trình Google Drive chạy mặc định cho mọi người sau khi deploy,
-  // dán OAuth 2.0 Web Client ID (công khai, KHÔNG phải secret) vào đây:
-  defaultGoogleClientId: '',
+  // OAuth 2.0 Web Client ID công khai (dùng chung dự án Google Cloud với it-cam-gpu, đã authorize https://datqg0.github.io)
+  // Mỗi web lưu file JSON riêng trong Drive appDataFolder (on-tsa-progress.json vs it-cam-gpu-progress.json)
+  defaultGoogleClientId: '637857727906-5g6c53q3h0fbcs1u38hqp92c2tb5rm2l.apps.googleusercontent.com',
   // URL Cloudflare Worker AI Proxy đã deploy (chạy miễn phí bằng Workers AI; tự nâng cấp khi thêm GEMINI/GROQ/KIRO secret)
   defaultProxyUrl: 'https://on-tsa-ai-proxy.datqg0.workers.dev',
   // Ngày thi mục tiêu mặc định: đợt 3 năm 2027
