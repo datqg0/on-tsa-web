@@ -14,7 +14,7 @@ export function renderSettingsView() {
     <div class="section-head" style="margin-top:4px;">
       <div>
         <h1>Cài đặt</h1>
-        <p>API Key và Google Client ID chỉ lưu cục bộ trong <code>localStorage</code> trình duyệt của bạn — không gửi tới server trung gian.</p>
+        <p>API Key AI cá nhân chỉ lưu cục bộ trong <code>localStorage</code> trình duyệt của bạn — tiến độ học được đồng bộ lên Supabase Postgres (bảo vệ RLS).</p>
       </div>
     </div>
 
