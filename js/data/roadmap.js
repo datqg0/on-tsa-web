@@ -295,7 +295,7 @@ export const ROADMAP_PHASES = [
         id: 'm9',
         num: 9,
         title: 'Tháng 9: Đọc hiểu nâng cao 18+/20 & Tối ưu tốc độ',
-        goal: 'Hoàn tất 100% 39 bài học (12/12 chuyên đề) và nâng tốc độ xử lý câu khó lên chuẩn phòng thi.',
+        goal: 'Học xong toàn bộ bài học và nâng tốc độ xử lý câu khó lên chuẩn phòng thi.',
         targetScore: '80–85 điểm',
         weeks: [
           {

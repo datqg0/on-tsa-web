@@ -1,5 +1,6 @@
 // Kết nối AI đa nhà cung cấp: Google Gemini API, Groq API, Kiro API (OpenAI-compatible)
 // Kèm bộ chấm sơ bộ cục bộ khi người dùng chưa nhập API Key.
+import { formatAnswerSummary } from './mathFormat.js';
 import { AI_PROVIDERS } from './config.js';
 import { getActiveAiConfig } from './storage.js';
 
@@ -73,10 +74,28 @@ async function callOpenAiCompatible({ provider, apiKey, model, baseUrl }, system
   return text;
 }
 
+async function callViaProxy({ proxyUrl, provider, model }, systemPrompt, userPrompt, expectJson = false) {
+  const endpoint = joinUrl(proxyUrl, '/api/chat');
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider, model, systemPrompt, userPrompt, expectJson }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.error || `Lỗi AI Proxy HTTP ${res.status}`);
+  }
+  if (!data.text) throw new Error('AI Proxy trả về phản hồi rỗng.');
+  return data.text;
+}
+
 export async function generateAiText({ systemPrompt, userPrompt, expectJson = false, overrideConfig = null }) {
   const cfg = overrideConfig || getActiveAiConfig();
+  if (!cfg.apiKey && cfg.proxyUrl) {
+    return callViaProxy(cfg, systemPrompt, userPrompt, expectJson);
+  }
   if (!cfg.apiKey && cfg.provider !== 'kiro') {
-    throw new Error(`Bạn chưa nhập API Key cho ${AI_PROVIDERS[cfg.provider]?.label || cfg.provider}. Vào mục Cài đặt để dán key.`);
+    throw new Error(`Bạn chưa nhập API Key (hoặc AI Proxy URL) cho ${AI_PROVIDERS[cfg.provider]?.label || cfg.provider}. Vào mục Cài đặt để cấu hình.`);
   }
   if (cfg.provider === 'gemini') {
     return callGemini(cfg, systemPrompt, userPrompt, expectJson);
@@ -162,7 +181,7 @@ export function localHeuristicGrade(prompt, studentText) {
 
 export async function gradeEssayWithAi(prompt, studentText) {
   const cfg = getActiveAiConfig();
-  if (!cfg.apiKey && cfg.provider !== 'kiro') {
+  if (!cfg.apiKey && !cfg.proxyUrl && cfg.provider !== 'kiro') {
     return localHeuristicGrade(prompt, studentText);
   }
 
@@ -220,12 +239,12 @@ Hãy chấm cực kỳ sát tiêu chí, chỉ rõ lỗi logic/tính toán/diễn
 
 export async function askAiQuestionTutor(q, userAnswerText, contextText = '') {
   const systemPrompt = 'Bạn là gia sư ôn thi TSA ĐHBK Hà Nội. Giải thích từ gốc cực kỳ dễ hiểu, từng bước rõ ràng, dùng ký hiệu LaTeX $...$ cho công thức toán, chỉ ra bẫy thường gặp và 1 mẹo giải nhanh trong phòng thi.';
-  const userPrompt = `${contextText ? `NGỮ CẢNH:\n${contextText.slice(0, 1200)}\n\n` : ''}CÂU HỎI (${q.id} - ${q.section}):
+  const userPrompt = `${contextText ? `NGỮ CẢNH:\n${contextText.slice(0, 7000)}\n\n` : ''}CÂU HỎI (${q.id} - ${q.section}):
 ${q.stem}
 ${q.options ? `\nPhương án:\n${q.options.map((o, i) => `${String.fromCharCode(65 + i)}. ${o}`).join('\n')}` : ''}
 ${q.statements ? `\nCác mệnh đề:\n${q.statements.map((s, i) => `${String.fromCharCode(97 + i)}) ${s.text}`).join('\n')}` : ''}
 
-Đáp án đúng đã kiểm chứng: ${q.displayAnswer || JSON.stringify(q.answer)}
+Đáp án đúng đã kiểm chứng: ${formatAnswerSummary(q)}
 Học sinh trả lời: ${userAnswerText || '(chưa chọn)'}
 Lời giải gốc: ${q.explanation}
 

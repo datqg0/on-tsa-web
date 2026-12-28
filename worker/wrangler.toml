@@ -1,0 +1,8 @@
+name = "on-tsa-ai-proxy"
+main = "ai-proxy.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://datqg0.github.io"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+GROQ_MODEL = "llama-3.3-70b-versatile"

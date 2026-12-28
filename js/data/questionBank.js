@@ -1,5 +1,5 @@
 // FILE ĐƯỢC SINH & KIỂM CHỨNG TỰ ĐỘNG BỞI scripts/generate_and_validate_tsa.py (Python + SymPy)
-// 3 đề thi thật TSA (300 câu: 40 Toán + 20 Đọc hiểu + 40 Khoa học / đề) + 36 câu luyện chuyên sâu.
+// 3 đề nền tảng (300 câu: 40 Toán + 20 Đọc hiểu + 40 Khoa học / đề) + 12 câu luyện chuyên sâu.
 // KHÔNG sửa tay đáp án — hãy sửa trong script rồi chạy `npm run generate` và `npm run validate`.
 
 export const PASSAGES = {
@@ -537,9 +537,9 @@ export const MOCK_EXAMS = [
   {
     "id": "tsa-01",
     "code": "TSA-01",
-    "title": "Đề thi thật TSA-01 · Chuẩn cấu trúc ĐHBKHN",
+    "title": "Đề nền tảng 01",
     "subtitle": "Bản in dưới ánh đèn · Đường đồng mức · Lấy mẫu phân tầng",
-    "desc": "Bám sát tỉ lệ chuẩn: 40 Toán (60p) · 20 Đọc hiểu (30p) · 40 Khoa học (60p).",
+    "desc": "Đủ 100 câu, đúng giờ thi. Số liệu gọn, ngữ liệu ngắn để làm quen nhịp ba phần.",
     "parts": [
       {
         "id": "math",
@@ -615,7 +615,7 @@ export const MOCK_EXAMS = [
         "moduleId": "t04",
         "difficulty": 1,
         "type": "mcq",
-        "stem": "Trong $Oxyz$, mặt phẳng qua $A(7; 10; 7)$ nhận vectơ $(2; -1; 18)$ làm pháp tuyến. Viết phương trình dạng $2x - 1y + 18z = D$. Tìm $D$.",
+        "stem": "Trong $Oxyz$, mặt phẳng qua $A(7; 10; 7)$ nhận vectơ $(2; -1; 18)$ làm pháp tuyến. Viết phương trình dạng $2x - y + 18z = D$. Tìm $D$.",
         "options": [
           "130",
           "-130",
@@ -1076,15 +1076,15 @@ export const MOCK_EXAMS = [
         "moduleId": "t02",
         "difficulty": 1,
         "type": "mcq",
-        "stem": "Tìm tập xác định của hàm số $y = 2\\sqrt{x} + \\log(3 - x)$.",
+        "stem": "Tìm tập xác định của hàm số $y = 2\\sqrt{x} + \\log(7 - x)$.",
         "options": [
-          "(0; 3)",
+          "(0; 7)",
           "[0; +∞)",
-          "[0; 3)",
-          "(-∞; 3)"
+          "[0; 7)",
+          "(-∞; 7)"
         ],
         "answer": 2,
-        "explanation": "Điều kiện xác định gồm $x \\ge 0$ (căn bậc hai) và $3 - x > 0 \\Leftrightarrow x < 3$ (lôgarit). Giao lại được $[0; 3)$.",
+        "explanation": "Điều kiện xác định gồm $x \\ge 0$ (căn bậc hai) và $7 - x > 0 \\Leftrightarrow x < 7$ (lôgarit). Giao lại được $[0; 7)$.",
         "section": "toan",
         "id": "T1-M35"
       },
@@ -1092,11 +1092,11 @@ export const MOCK_EXAMS = [
         "moduleId": "t04",
         "difficulty": 2,
         "type": "number",
-        "stem": "Trong $Oxyz$, cho hai mặt phẳng $(P): 2x - y - z - 3 = 0$ và $(Q): x - z - 2 = 0$. Góc giữa $(P)$ và $(Q)$ bằng bao nhiêu độ?",
+        "stem": "Trong $Oxyz$, cho hai mặt phẳng $(P): x + z - 3 = 0$ và $(Q): x + y + 2z - 2 = 0$. Góc giữa $(P)$ và $(Q)$ bằng bao nhiêu độ?",
         "answer": 30,
         "displayAnswer": "30",
         "tol": 1e-06,
-        "explanation": "$\\cos\\varphi = \\dfrac{|\\vec{n}_P \\cdot \\vec{n}_Q|}{|\\vec{n}_P|\\,|\\vec{n}_Q|} = \\dfrac{3}{\\sqrt{6}\\cdot\\sqrt{2}} = \\dfrac{\\sqrt{3}}{2} \\Rightarrow \\varphi = 30^\\circ$.",
+        "explanation": "$\\cos\\varphi = \\dfrac{|\\vec{n}_P \\cdot \\vec{n}_Q|}{|\\vec{n}_P|\\,|\\vec{n}_Q|} = \\dfrac{3}{\\sqrt{2}\\cdot\\sqrt{6}} = \\dfrac{\\sqrt{3}}{2} \\Rightarrow \\varphi = 30^\\circ$.",
         "section": "toan",
         "id": "T1-M36"
       },
@@ -1104,15 +1104,15 @@ export const MOCK_EXAMS = [
         "moduleId": "t03",
         "difficulty": 1,
         "type": "mcq",
-        "stem": "Biết $\\int_a^b f(x)\\,dx = 10$ và $\\int_a^b g(x)\\,dx = 5$. Giá trị của $\\int_a^b [3f(x) - 5g(x)]\\,dx$ bằng bao nhiêu?",
+        "stem": "Biết $\\int_a^b f(x)\\,dx = 7$ và $\\int_a^b g(x)\\,dx = 4$. Giá trị của $\\int_a^b [3f(x) - 2g(x)]\\,dx$ bằng bao nhiêu?",
         "options": [
-          "-5",
-          "5",
-          "55",
-          "10"
+          "13",
+          "-13",
+          "29",
+          "18"
         ],
-        "answer": 1,
-        "explanation": "Áp dụng tính chất tuyến tính: $3\\cdot 10 - 5\\cdot 5 = 30 - 25 = 5$.",
+        "answer": 0,
+        "explanation": "Áp dụng tính chất tuyến tính: $3\\cdot 7 - 2\\cdot 4 = 21 - 8 = 13$.",
         "section": "toan",
         "id": "T1-M37"
       },
@@ -1120,15 +1120,15 @@ export const MOCK_EXAMS = [
         "moduleId": "t05",
         "difficulty": 2,
         "type": "mcq",
-        "stem": "Nếu $\\sin x + \\cos x = 1/2$ thì $\\sin 2x$ bằng bao nhiêu?",
+        "stem": "Nếu $\\sin x + \\cos x = 1/4$ thì $\\sin 2x$ bằng bao nhiêu?",
         "options": [
-          "3/4",
-          "1/4",
-          "-3/8",
-          "-3/4"
+          "15/16",
+          "-15/16",
+          "1/16",
+          "-15/32"
         ],
-        "answer": 3,
-        "explanation": "Bình phương hai vế: $(\\sin x + \\cos x)^2 = 1 + \\sin 2x = \\left(1/2\\right)^2 = 1/4$. Do đó $\\sin 2x = 1/4 - 1 = -3/4$.",
+        "answer": 1,
+        "explanation": "Bình phương hai vế: $(\\sin x + \\cos x)^2 = 1 + \\sin 2x = \\left(1/4\\right)^2 = 1/16$. Do đó $\\sin 2x = 1/16 - 1 = -15/16$.",
         "section": "toan",
         "id": "T1-M38"
       },
@@ -1136,24 +1136,24 @@ export const MOCK_EXAMS = [
         "moduleId": "t06",
         "difficulty": 3,
         "type": "drag",
-        "stem": "Giỏ A chứa $2$ bi trắng và $3$ bi đen; giỏ B chứa $1$ bi trắng và $3$ bi đen. Chọn ngẫu nhiên một giỏ rồi lấy $1$ bi, biết bi lấy ra là **bi trắng**. Kéo giá trị đúng vào hai ô trống:",
+        "stem": "Giỏ A chứa $3$ bi trắng và $5$ bi đen; giỏ B chứa $1$ bi trắng và $1$ bi đen. Chọn ngẫu nhiên một giỏ rồi lấy $1$ bi, biết bi lấy ra là **bi trắng**. Kéo giá trị đúng vào hai ô trống:",
         "bank": [
-          "8/13",
-          "5/13",
-          "2/3",
-          "2/5"
+          "3/7",
+          "4/7",
+          "3/4",
+          "3/8"
         ],
         "blanks": [
           {
             "label": "(1) Xác suất bi lấy từ giỏ A:",
-            "answer": "8/13"
+            "answer": "3/7"
           },
           {
             "label": "(2) Xác suất bi lấy từ giỏ B:",
-            "answer": "5/13"
+            "answer": "4/7"
           }
         ],
-        "explanation": "Theo Bayes: $P(W\\mid A) = 2/5$, $P(W\\mid B) = 1/4$. Do đó $P(A\\mid W) = \\dfrac{2/5}{2/5+1/4} = 8/13$ và $P(B\\mid W) = 5/13$.",
+        "explanation": "Theo Bayes: $P(W\\mid A) = 3/8$, $P(W\\mid B) = 1/2$. Do đó $P(A\\mid W) = \\dfrac{3/8}{3/8+1/2} = 3/7$ và $P(B\\mid W) = 4/7$.",
         "section": "toan",
         "id": "T1-M39"
       },
@@ -1161,11 +1161,11 @@ export const MOCK_EXAMS = [
         "moduleId": "t06",
         "difficulty": 2,
         "type": "number",
-        "stem": "Trong một lưới ô vuông kích thước $5 \\times 5$, có tất cả bao nhiêu hình vuông (mọi kích thước từ $1\\times 1$ đến $5\\times 5$)?",
-        "answer": 55,
-        "displayAnswer": "55",
+        "stem": "Trong một lưới ô vuông kích thước $7 \\times 7$, có tất cả bao nhiêu hình vuông (mọi kích thước từ $1\\times 1$ đến $7\\times 7$)?",
+        "answer": 140,
+        "displayAnswer": "140",
         "tol": 1e-06,
-        "explanation": "Số hình vuông cạnh $k$ trong lưới $n\\times n$ là $(n-k+1)^2$. Tổng $= 1^2 + 2^2 + 3^2 + 4^2 + 5^2 = \\dfrac{5(5+1)(11)}{6} = 55$.",
+        "explanation": "Số hình vuông cạnh $k$ trong lưới $n\\times n$ là $(n-k+1)^2$. Tổng $= 1^2 + 2^2 + 3^2 + 4^2 + 5^2 + 6^2 + 7^2 = \\dfrac{7(7+1)(15)}{6} = 140$.",
         "section": "toan",
         "id": "T1-M40"
       },
@@ -2141,9 +2141,9 @@ export const MOCK_EXAMS = [
   {
     "id": "tsa-02",
     "code": "TSA-02",
-    "title": "Đề thi thật TSA-02 · Tăng tốc & Phản biện",
+    "title": "Đề nền tảng 02",
     "subtitle": "Những phút vắng trên bản đồ xe · Gạch cũ · Ma trận nhầm lẫn",
-    "desc": "Tập trung tốc độ tính nhanh, phân tích bảng dữ liệu & ma trận chẩn đoán.",
+    "desc": "Cùng khuôn với đề 01 nhưng khác số liệu. Hợp để kiểm tra xem em đã sửa được lỗi cũ chưa.",
     "parts": [
       {
         "id": "math",
@@ -2219,7 +2219,7 @@ export const MOCK_EXAMS = [
         "moduleId": "t04",
         "difficulty": 1,
         "type": "mcq",
-        "stem": "Trong $Oxyz$, mặt phẳng qua $A(3; -2; 5)$ nhận vectơ $(4; 1; -2)$ làm pháp tuyến. Viết phương trình dạng $4x + 1y - 2z = D$. Tìm $D$.",
+        "stem": "Trong $Oxyz$, mặt phẳng qua $A(3; -2; 5)$ nhận vectơ $(4; 1; -2)$ làm pháp tuyến. Viết phương trình dạng $4x + y - 2z = D$. Tìm $D$.",
         "options": [
           "0",
           "2",
@@ -3745,9 +3745,9 @@ export const MOCK_EXAMS = [
   {
     "id": "tsa-03",
     "code": "TSA-03",
-    "title": "Đề thi thật TSA-03 · Thực chiến về đích 90+",
+    "title": "Đề nền tảng 03",
     "subtitle": "Mẻ gốm bên cửa lò · Điểm ảnh trên ruộng · Kế toán vật chất",
-    "desc": "Đề tổng hợp độ phân hóa chuẩn phòng thi thật với đầy đủ 5 dạng câu hỏi TSA.",
+    "desc": "Đề nền tảng cuối. Đạt từ 70 câu đúng thì chuyển sang nhóm đề sát thi.",
     "parts": [
       {
         "id": "math",
@@ -3823,7 +3823,7 @@ export const MOCK_EXAMS = [
         "moduleId": "t04",
         "difficulty": 1,
         "type": "mcq",
-        "stem": "Trong $Oxyz$, mặt phẳng qua $A(-2; 4; 3)$ nhận vectơ $(3; 2; -1)$ làm pháp tuyến. Viết phương trình dạng $3x + 2y - 1z = D$. Tìm $D$.",
+        "stem": "Trong $Oxyz$, mặt phẳng qua $A(-2; 4; 3)$ nhận vectơ $(3; 2; -1)$ làm pháp tuyến. Viết phương trình dạng $3x + 2y - z = D$. Tìm $D$.",
         "options": [
           "1",
           "-3",
@@ -5527,362 +5527,6 @@ export const BONUS_DRILLS = [
     "answer": 0,
     "explanation": "Đổi chỗ (đảo vị trí) giúp loại biến nhiễu khoảng cách tới nguồn sáng.",
     "id": "DR-12"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t01",
-    "difficulty": 1,
-    "type": "number",
-    "stem": "Tìm số nguyên dương nhỏ nhất chia cho $3$ dư $2$ và chia cho $5$ dư $1$.",
-    "answer": 11,
-    "displayAnswer": "11",
-    "tol": 1e-06,
-    "explanation": "Các số chia $5$ dư $1$ là $1, 6, 11, 16, \\dots$. Số nhỏ nhất chia $3$ dư $2$ trong dãy này là $11$ ($11 = 3\\cdot 3 + 2$).",
-    "id": "DR-13"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t01",
-    "difficulty": 2,
-    "type": "mcq",
-    "stem": "Số dư khi lấy $2025^{2025!}$ chia cho $4$ bằng bao nhiêu?",
-    "options": [
-      "0",
-      "1",
-      "2",
-      "3"
-    ],
-    "answer": 1,
-    "explanation": "Vì $2025 \\equiv 1 \\pmod 4$ nên $2025^k \\equiv 1^k = 1 \\pmod 4$ với mọi số mũ nguyên dương $k$.",
-    "id": "DR-14"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t01",
-    "difficulty": 2,
-    "type": "number",
-    "stem": "Tính số mũ của thừa số nguyên tố $5$ trong phân tích $2025!$ (công thức Legendre).",
-    "answer": 505,
-    "displayAnswer": "505",
-    "tol": 1e-06,
-    "explanation": "$\\lfloor 2025/5\\rfloor + \\lfloor 2025/25\\rfloor + \\lfloor 2025/125\\rfloor + \\lfloor 2025/625\\rfloor = 405 + 81 + 16 + 3 = 505$.",
-    "id": "DR-15"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t02",
-    "difficulty": 1,
-    "type": "mcq",
-    "stem": "Hàm số nào dưới đây là hàm số chẵn trên $\\mathbb{R}$?",
-    "options": [
-      "$y = \\cos x$",
-      "$y = 2^x$",
-      "$y = x + 4$",
-      "$y = x^3$"
-    ],
-    "answer": 0,
-    "explanation": "$\\cos(-x) = \\cos x$ với mọi $x\\in\\mathbb{R}$. Ba hàm còn lại đều không thỏa $f(-x)=f(x)$.",
-    "id": "DR-16"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t02",
-    "difficulty": 1,
-    "type": "mcq",
-    "stem": "Tìm tham số $m$ để hàm số $f(x) = \\dfrac{x^2-4x+3}{x-1}$ (khi $x\\ne 1$) và $f(1) = 2m - 1$ liên tục tại $x = 1$.",
-    "options": [
-      "$m = 0$",
-      "$m = 1/2$",
-      "$m = -1$",
-      "$m = -1/2$"
-    ],
-    "answer": 3,
-    "explanation": "$\\lim_{x\\to 1}\\dfrac{(x-1)(x-3)}{x-1} = 1-3 = -2$. Liên tục khi $2m - 1 = -2 \\Rightarrow m = -\\dfrac{1}{2}$.",
-    "id": "DR-17"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t02",
-    "difficulty": 1,
-    "type": "number",
-    "stem": "Hệ số góc tiếp tuyến của đồ thị $y = \\dfrac{x-1}{x+1}$ tại giao điểm với trục tung là bao nhiêu?",
-    "answer": 2,
-    "displayAnswer": "2",
-    "tol": 1e-06,
-    "explanation": "$y' = \\dfrac{2}{(x+1)^2}$. Giao trục tung tại $x=0 \\Rightarrow y'(0) = 2$.",
-    "id": "DR-18"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t03",
-    "difficulty": 1,
-    "type": "mcq",
-    "stem": "Họ nguyên hàm của $f(x) = \\dfrac{1}{x} + \\sin x$ trên khoảng không chứa $0$ là:",
-    "options": [
-      "$\\ln x - \\cos x + C$",
-      "$-\\frac{1}{x^2} - \\cos x + C$",
-      "$\\ln|x| + \\cos x + C$",
-      "$\\ln|x| - \\cos x + C$"
-    ],
-    "answer": 3,
-    "explanation": "$\\int \\frac{1}{x}\\,dx = \\ln|x|$ (nhớ trị tuyệt đối!) và $\\int \\sin x\\,dx = -\\cos x$.",
-    "id": "DR-19"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t03",
-    "difficulty": 2,
-    "type": "mcq",
-    "stem": "Biết $F(x)$ là nguyên hàm của $f(x)$ thỏa $F(-1) = 2$ và $F(3) = \\frac{11}{2}$. Tính $I = \\int_3^{-1} [2f(x) - x]\\,dx$.",
-    "options": [
-      "$3$",
-      "$11$",
-      "$19/2$",
-      "$-3$"
-    ],
-    "answer": 3,
-    "explanation": "Đảo cận: $I = -\\int_{-1}^{3}[2f(x)-x]\\,dx = -\\left[2(F(3)-F(-1)) - \\left(\\frac{x^2}{2}\\right)_{-1}^3\\right] = -(2\\cdot\\frac{7}{2} - 4) = -(7-4) = -3$.",
-    "id": "DR-20"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t03",
-    "difficulty": 1,
-    "type": "mcq",
-    "stem": "Cho $\\int_0^2 g(x)f'(x)\\,dx = 2$ và $\\int_0^2 g'(x)f(x)\\,dx = 3$. Tính $\\int_0^2 [g(x)f(x)]'\\,dx$.",
-    "options": [
-      "$1$",
-      "$6$",
-      "$5$",
-      "$-1$"
-    ],
-    "answer": 2,
-    "explanation": "Theo đạo hàm tích: $(gf)' = g'f + gf'$. Suy ra $\\int_0^2 (gf)'\\,dx = 3 + 2 = 5$.",
-    "id": "DR-21"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t04",
-    "difficulty": 1,
-    "type": "number",
-    "stem": "Thể tích khối hộp chữ nhật có ba kích thước $3, 4, 5$ bằng bao nhiêu?",
-    "answer": 60,
-    "displayAnswer": "60",
-    "tol": 1e-06,
-    "explanation": "$V = 3 \\times 4 \\times 5 = 60$.",
-    "id": "DR-22"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t04",
-    "difficulty": 1,
-    "type": "mcq",
-    "stem": "Trong $Oxyz$, mặt cầu $(S): x^2+y^2+z^2+2x-2z-7=0$ có **đường kính** bằng bao nhiêu?",
-    "options": [
-      "$3$",
-      "$\\sqrt{15}$",
-      "$\\sqrt{7}$",
-      "$6$"
-    ],
-    "answer": 3,
-    "explanation": "Tâm $I(-1;0;1)$, $R = \\sqrt{(-1)^2+0^2+1^2 - (-7)} = \\sqrt{9} = 3$. Đường kính $d = 2R = 6$ (tránh bẫy chọn $3$!).",
-    "id": "DR-23"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t04",
-    "difficulty": 1,
-    "type": "mcq",
-    "stem": "Trong $Oxyz$, cho $\\vec{a} = (2;-1;4)$ và $\\vec{b} = \\vec{i} - 3\\vec{k}$. Tích vô hướng $\\vec{a}\\cdot\\vec{b}$ bằng:",
-    "options": [
-      "$-10$",
-      "$-11$",
-      "$5$",
-      "$-13$"
-    ],
-    "answer": 0,
-    "explanation": "$\\vec{b} = (1;0;-3) \\Rightarrow \\vec{a}\\cdot\\vec{b} = 2(1) + (-1)(0) + 4(-3) = -10$.",
-    "id": "DR-24"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t05",
-    "difficulty": 1,
-    "type": "mcq",
-    "stem": "Số lượng vi khuẩn tuân theo $S(t) = S(0)\\cdot 2^t$. Sau $3$ phút có $625$ nghìn con. Số vi khuẩn ban đầu $S(0)$ là bao nhiêu con?",
-    "options": [
-      "$78\\,125$",
-      "$78\\,215$",
-      "$87\\,215$",
-      "$62\\,500$"
-    ],
-    "answer": 0,
-    "explanation": "$625\\,000 = S(0)\\cdot 2^3 = 8\\,S(0) \\Rightarrow S(0) = 625\\,000 / 8 = 78\\,125$ con.",
-    "id": "DR-25"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t05",
-    "difficulty": 2,
-    "type": "number",
-    "stem": "Cho $8^x, 4^4, 2$ theo thứ tự lập thành cấp số nhân; và $\\log_2 45, \\log_2 y, \\log_2 x$ lập thành cấp số cộng ($x,y>0$). Tìm $y$.",
-    "answer": 15,
-    "displayAnswer": "15",
-    "tol": 1e-06,
-    "explanation": "CSN: $8^x \\cdot 2 = (4^4)^2 \\Rightarrow 2^{3x+1} = 2^{16} \\Rightarrow x = 5$. CSC: $2\\log_2 y = \\log_2(45\\cdot 5) = \\log_2 225 \\Rightarrow y = 15$.",
-    "id": "DR-26"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t05",
-    "difficulty": 1,
-    "type": "mcq",
-    "stem": "Nghiệm của phương trình $\\sin 2x = 1$ là:",
-    "options": [
-      "$x = \\frac{1}{2} + k2\\pi$",
-      "$x = \\frac{1}{2} + k\\pi$",
-      "$x = \\frac{\\pi}{4} + k\\pi$",
-      "$x = k\\pi$"
-    ],
-    "answer": 2,
-    "explanation": "$2x = \\frac{\\pi}{2} + k2\\pi \\Rightarrow x = \\frac{\\pi}{4} + k\\pi\\; (k\\in\\mathbb{Z})$.",
-    "id": "DR-27"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t06",
-    "difficulty": 1,
-    "type": "mcq",
-    "stem": "Số cách xếp $4$ bạn $A, B, C, D$ vào $4$ ghế theo hàng ngang là:",
-    "options": [
-      "$4$",
-      "$8$",
-      "$16$",
-      "$24$"
-    ],
-    "answer": 3,
-    "explanation": "Số hoán vị $4! = 4\\cdot 3\\cdot 2\\cdot 1 = 24$.",
-    "id": "DR-28"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t06",
-    "difficulty": 1,
-    "type": "mcq",
-    "stem": "Một tổ gồm $5$ nữ và $7$ nam. Chọn ngẫu nhiên $2$ bạn. Xác suất để có cả nam lẫn nữ là:",
-    "options": [
-      "$1/6$",
-      "$35/66$",
-      "$1/3$",
-      "$3/55$"
-    ],
-    "answer": 1,
-    "explanation": "$P = \\dfrac{5\\cdot 7}{C_{12}^2} = \\dfrac{35}{66}$.",
-    "id": "DR-29"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t06",
-    "difficulty": 1,
-    "type": "mcq",
-    "stem": "Một nhóm $10$ học sinh (có An và Bình) xếp ngẫu nhiên thành hàng ngang. Xác suất để An và Bình đứng cạnh nhau là:",
-    "options": [
-      "$1/4$",
-      "$1/5$",
-      "$2/5$",
-      "$1/10$"
-    ],
-    "answer": 1,
-    "explanation": "Buộc cặp (An, Bình): $2!\\cdot 9!$ cách. Chia cho $10!$ được $\\dfrac{2}{10} = \\dfrac{1}{5}$.",
-    "id": "DR-30"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t06",
-    "difficulty": 2,
-    "type": "mcq",
-    "stem": "Cho đa giác đều $16$ đỉnh. Chọn ngẫu nhiên $3$ đỉnh làm tam giác. Xác suất thu được **tam giác vuông** là:",
-    "options": [
-      "$3/14$",
-      "$6/7$",
-      "$1/5$",
-      "$2/3$"
-    ],
-    "answer": 2,
-    "explanation": "Có $8$ đường kính. Mỗi đường kính nối với $14$ đỉnh còn lại tạo $14$ tam giác vuông (mỗi tam giác vuông nội tiếp có đúng 1 đường kính nên không trùng). Số tam giác vuông $= 8\\cdot 14 = 112$. Tổng $C_{16}^3 = 560$. Vậy $P = \\dfrac{112}{560} = \\dfrac{1}{5}$.",
-    "id": "DR-31"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t06",
-    "difficulty": 1,
-    "type": "mcq",
-    "stem": "Có bao nhiêu số tự nhiên có $3$ chữ số dạng $\\overline{abc}$ với $a,b,c\\in\\{0,1,2,3,4,5,6\\}$ thỏa $a < b < c$?",
-    "options": [
-      "$30$",
-      "$20$",
-      "$40$",
-      "$120$"
-    ],
-    "answer": 1,
-    "explanation": "Vì $a \\ge 1$ nên $a, b, c$ phải được chọn từ $\\{1,2,3,4,5,6\\}$. Mỗi bộ $3$ số phân biệt sắp xếp duy nhất thành $a < b < c$, có $C_6^3 = 20$ số.",
-    "id": "DR-32"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t01",
-    "difficulty": 1,
-    "type": "number",
-    "stem": "Từ các chữ số $\\{2,3,4,5,6\\}$, có thể lập được bao nhiêu số tự nhiên **bé hơn 500** (không yêu cầu khác nhau)?",
-    "answer": 105,
-    "displayAnswer": "105",
-    "tol": 1e-06,
-    "explanation": "1 chữ số: $5$. 2 chữ số: $5\\cdot 5 = 25$. 3 chữ số bé hơn $500$ ($a\\in\\{2,3,4\\}$): $3\\cdot 5\\cdot 5 = 75$. Tổng $= 5 + 25 + 75 = 105$.",
-    "id": "DR-33"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t01",
-    "difficulty": 2,
-    "type": "number",
-    "stem": "Có bao nhiêu ước dương của $405$ mà **không có chữ số nào là số nguyên tố** ($2, 3, 5, 7$)?",
-    "answer": 3,
-    "displayAnswer": "3",
-    "tol": 1e-06,
-    "explanation": "Các ước dương của $405$ là [1, 3, 5, 9, 15, 27, 45, 81, 135, 405]. Loại mọi số có chữ số $2,3,5,7$, còn lại: [1, 9, 81] $\\Rightarrow$ có $3$ ước.",
-    "id": "DR-34"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t04",
-    "difficulty": 1,
-    "type": "mcq",
-    "stem": "Cho tam giác $ABC$ có $AB = 2$, $AC = 4$, $BC = 3$. Giá trị $\\cos C$ bằng:",
-    "options": [
-      "$7/8$",
-      "$-3/16$",
-      "$11/16$",
-      "$-1/4$"
-    ],
-    "answer": 0,
-    "explanation": "$\\cos C = \\dfrac{AC^2 + BC^2 - AB^2}{2\\cdot AC\\cdot BC} = \\dfrac{16 + 9 - 4}{24} = \\dfrac{21}{24} = \\dfrac{7}{8}$.",
-    "id": "DR-35"
-  },
-  {
-    "section": "toan",
-    "moduleId": "t05",
-    "difficulty": 3,
-    "type": "mcq",
-    "stem": "Xét dãy số ghép nhóm: $1,\\; 1, 3,\\; 1, 3, 5,\\; 1, 3, 5, 7, \\dots$ Số hạng thứ $2026$ của dãy bằng bao nhiêu?",
-    "options": [
-      "15",
-      "17",
-      "19",
-      "23"
-    ],
-    "answer": 2,
-    "explanation": "Tổng số hạng của $63$ nhóm đầu $= \\frac{63\\cdot 64}{2} = 2016$. Vậy số hạng thứ $2026$ là phần tử thứ $10$ của nhóm thứ $64$: $2\\cdot 10 - 1 = 19$.",
-    "id": "DR-36"
   }
 ];
 

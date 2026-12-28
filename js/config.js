@@ -4,14 +4,24 @@
 
 export const APP_CONFIG = {
   appName: 'ÔnTSA.vn',
-  version: '1.0.0',
-  // Để đăng nhập Google chạy mặc định cho mọi người sau khi deploy, dán OAuth 2.0 Web Client ID vào đây
-  // (hoặc dán trực tiếp trong mục Cài đặt -> Đăng nhập Google trên web).
-  // Hướng dẫn lấy Client ID miễn phí: xem README.md hoặc trang #/huong-dan
+  version: '2.0.0',
+  // Để đăng nhập Google + lưu tiến trình Google Drive chạy mặc định cho mọi người sau khi deploy,
+  // dán OAuth 2.0 Web Client ID (công khai, KHÔNG phải secret) vào đây:
   defaultGoogleClientId: '',
-  // Ngày thi mục tiêu mặc định (có thể chỉnh trong Lộ trình 1 năm)
-  defaultTargetExamDate: '2027-06-20',
+  // Tùy chọn: URL Cloudflare Worker AI Proxy (xem worker/ai-proxy.js) để chấm bài bằng AI
+  // mà KHÔNG lộ API Key Gemini / Groq / Kiro trên GitHub Pages!
+  defaultProxyUrl: '',
+  // Ngày thi mục tiêu mặc định: đợt 3 năm 2027
+  defaultTargetExamDate: '2027-05-22',
 };
+
+// Lịch TSA 2027 do Đại học Bách khoa Hà Nội công bố ngày 08/10/2026.
+// Khi có lịch năm sau, chỉ cần sửa danh sách này.
+export const EXAM_ROUNDS = [
+  { id: 'r1', label: 'Đợt 1', date: '2027-01-16', days: '16–17/1/2027', regFrom: '2026-12-05', regTo: '2026-12-15', reg: '5–15/12/2026' },
+  { id: 'r2', label: 'Đợt 2', date: '2027-03-20', days: '20–21/3/2027', regFrom: '2027-02-05', regTo: '2027-02-15', reg: '5–15/2/2027' },
+  { id: 'r3', label: 'Đợt 3', date: '2027-05-22', days: '22–23/5/2027', regFrom: '2027-04-05', regTo: '2027-04-15', reg: '5–15/4/2027' },
+];
 
 export const AI_PROVIDERS = {
   gemini: {

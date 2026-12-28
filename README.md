@@ -1,39 +1,35 @@
-# ÔnTSA.vn — Nền tảng ôn thi Đánh giá tư duy (TSA) từ gốc đến 90+
+# ÔnTSA: học và luyện thi Đánh giá tư duy (TSA)
 
-Ứng dụng web tĩnh **không cần bundler / `node_modules`** (HTML + CSS + ES Modules), thiết kế theo phong cách trực quan của Moon.vn, tích hợp:
+Web tĩnh (HTML, CSS, ES Modules), không cần build. Dữ liệu học của từng người nằm trong trình duyệt của họ.
 
-- **12 chuyên đề · 39 bài giảng từ gốc đến nâng cao** bao phủ đủ 3 phần thi TSA của Đại học Bách Khoa Hà Nội:
-  - **Tư duy Toán học** (40 câu · 60 phút · 40 điểm): `T01`–`T06`
-  - **Tư duy Đọc hiểu** (20 câu · 30 phút · 20 điểm): `ĐH01`–`ĐH02`
-  - **Tư duy Khoa học / Giải quyết vấn đề** (40 câu · 60 phút · 40 điểm): `KH01`–`KH04`
-- **336 câu hỏi được sinh & kiểm chứng tự động bằng Python + SymPy** (`scripts/generate_and_validate_tsa.py`):
-  - **3 đề thi thật Full 100 câu** (`TSA-01`, `TSA-02`, `TSA-03`) khóa giờ độc lập 3 phần (60' / 30' / 60')
-  - **36 câu luyện nền tảng & chuyên sâu** (phối trộn năng lượng, so sánh mô hình L vs Q, cảm biến ghép cặp, đồng dư, Oxyz, xác suất...)
-  - Đủ **5 dạng câu hỏi chuẩn TSA**: Chọn 1 đáp án (`mcq`), Điền số / phân số tối giản (`number`), Đúng / Sai phức hợp (`tf`), Kéo–thả / ghép ô (`drag`), Trích dẫn / số đoạn (`text`)
-  - 100% câu hỏi có **giải thích chi tiết từng bước** + nút **Hỏi AI giải thích sâu hơn**
-- **Phòng Tự luận AI (12 đề)** chấm theo Rubric 10 điểm bằng:
-  - **Google Gemini API** (khuyên dùng, có Free Tier)
-  - **Groq API** (tốc độ LPU cực nhanh, OpenAI-compatible)
-  - **Kiro API** (OpenAI-compatible local gateway / proxy tùy chỉnh)
-  - Kèm chế độ **chấm sơ bộ cục bộ** khi chưa nhập API Key
-- **Lộ trình 1 năm (12 tháng · 52 tuần)** có ngày thi mục tiêu, đếm ngược, checkbox tiến độ & AI cá nhân hóa thời khóa biểu tuần
-- **Đăng nhập Google thật (Google Identity Services)** + tài khoản nội bộ + chế độ khách + sao lưu/khôi phục JSON
-- **Sổ tay câu sai**, biểu đồ xu hướng điểm Full TSA, cảnh báo chuyên đề yếu & bảng xếp hạng cục bộ
+## Có gì trong web
 
----
+- **Hôm nay**: danh sách việc nên làm trong ngày, tính từ câu đến hạn ôn, bài học kế tiếp và chuyên đề yếu nhất.
+- **Lấy gốc (G01 đến G03)**: 12 bài học trước mọi bài khác. Mỗi bài 4 bước nhỏ, mỗi bước 5 câu, câu sai được hỏi lại đến khi đúng; cuối bài có 6 câu ôn lại. Mỗi bước có câu tự sinh để làm thêm không giới hạn. Em đã vững có thể bỏ phần này khỏi lịch.
+- **39 bài học chính**: mỗi bài có 4 đến 6 mục lý thuyết, 3 dạng bài kèm lời giải mở từng bước, và vở bài tập ba mức (8 bài với Toán và Khoa học, một văn bản kèm 6 câu với Đọc hiểu). Tiến độ vở bài tập được lưu. 32 bài có thêm câu luyện tự sinh.
+- **Phòng thi**: 2 đề sát thi (04, 05), 3 đề nền tảng, đề trộn theo ma trận, 3 bài kiểm tra nhanh, 1 bài đo đầu vào. Tự lưu bài đang làm.
+- **Sổ lỗi**: câu sai quay lại sau 1, 3, 7, 16 ngày.
+- **Lộ trình**: tự chia tuần theo đợt thi đã chọn, có nhịp chậm (tối đa 4 bài một tuần, mặc định) và nhịp vừa (7 bài).
 
-## Chạy cục bộ & Kiểm chứng đáp án
+## Sửa nội dung ở đâu
 
-```powershell
-npm start
-# Mở http://127.0.0.1:4173/
-```
+| Muốn sửa | Tệp |
+|---|---|
+| Lịch thi các đợt | `js/config.js`, danh sách `EXAM_ROUNDS` |
+| Đề sát thi | `js/data/exams/tsa04.js`, `tsa05.js` (cú pháp trong `dsl.js`) |
+| Đề nền tảng 01 đến 03 | `scripts/generate_and_validate_tsa.py`, rồi chạy `npm run generate` |
+| Phần Lấy gốc | `js/data/goc/`, câu tự sinh trong `gen.js` |
+| Giáo trình: lý thuyết, dạng bài, bài tập | `js/data/book/`, mỗi chuyên đề một tệp |
+| Tóm tắt, công thức, ví dụ mở đầu | `js/data/lessons.js`, `js/data/lessonsPlus.js` |
+| Câu luyện tự sinh | `js/data/generators.js` |
 
-Tái sinh và kiểm chứng toán học toàn bộ ngân hàng câu hỏi (yêu cầu Python + SymPy):
+Thêm đề mới: chép `tsa05.js` thành `tsa06.js`, đổi mã `T5` thành `T6`, rồi thêm vào mảng `NEW` trong `js/data/bank.js` và một dòng trong `js/data/lessonMap.js`.
+
+## Chạy và kiểm tra
 
 ```powershell
-npm run generate   # Sinh lại js/data/questionBank.js và kiểm tra bằng Python + SymPy
-npm run validate   # Kiểm tra cả Python lẫn Node (self-check đúng/sai đủ 336 câu)
+npm start          # mở http://127.0.0.1:4173/
+npm run validate   # cần Python với sympy, numpy, scipy: tính lại đáp án, rồi kiểm tra cách chấm
 ```
 
 ---

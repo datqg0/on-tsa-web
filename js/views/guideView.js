@@ -1,64 +1,65 @@
-// Trang Hướng dẫn cấu trúc TSA, cài API AI, bật Google Login & Deploy GitHub Pages / Vercel / Netlify
+// Cẩm nang thi TSA cho học sinh, và phần cài đặt kĩ thuật cho người quản trị web
+import { EXAM_ROUNDS } from '../config.js';
 import { icon } from '../icons.js';
 
 export function renderGuideView() {
-  return `
-    <div class="crumb"><a href="#/">Trang chủ</a> › <span>Hỗ trợ &amp; Hướng dẫn</span></div>
+  return `<div class="prose">
+    <header class="page-head"><h1>Cẩm nang thi TSA</h1><p>Kỳ thi Đánh giá tư duy do Đại học Bách khoa Hà Nội tổ chức trên máy tính. Thông tin cập nhật tháng 12/2026; luôn đối chiếu với <a href="https://tsa.hust.edu.vn" target="_blank" rel="noreferrer">tsa.hust.edu.vn</a> trước khi đăng ký.</p></header>
 
-    <div class="section-head" style="margin-top:4px;">
-      <div>
-        <h2>Cẩm nang TSA, API AI, Google Login &amp; Deploy</h2>
-        <p>Tất cả hướng dẫn thiết lập chỉ mất 2–5 phút để web hoạt động đầy đủ online.</p>
-      </div>
-    </div>
+    <h2>Lịch năm 2027</h2>
+    <div class="table-scroll"><table class="clean-table"><thead><tr><th>Đợt</th><th>Đăng ký</th><th>Ngày thi</th></tr></thead><tbody>${EXAM_ROUNDS.map((r) => `<tr><td>${r.label}</td><td>${r.reg}</td><td><b>${r.days}</b></td></tr>`).join('')}</tbody></table></div>
+    <p>Thi tại 11 tỉnh, thành phố. Kết quả dùng được trong 2 năm.</p>
 
-    <div class="card" style="margin-bottom:16px;">
-      <h3 style="margin:0 0 8px;">1. Cấu trúc đề thi Đánh giá tư duy (TSA) ĐHBK Hà Nội</h3>
-      <ul style="margin:0;padding-left:18px;color:var(--text-2);line-height:1.7;">
-        <li><strong>Tổng thời gian:</strong> 150 phút · <strong>Tổng câu:</strong> 100 câu · <strong>Thang điểm:</strong> 100 điểm.</li>
-        <li><strong>Phần 1 — Tư duy Toán học (60 phút · 40 điểm):</strong> Đại số, số học, hàm số, tích phân, hình học/Oxyz, mũ–logarit, tổ hợp–xác suất–thống kê.</li>
-        <li><strong>Phần 2 — Tư duy Đọc hiểu (30 phút · 20 điểm):</strong> 2 văn bản khoa học/xã hội dài, kiểm tra hiểu sâu, vai trò đoạn, trích dẫn, suy luận &amp; Đúng/Sai.</li>
-        <li><strong>Phần 3 — Tư duy Khoa học / Giải quyết vấn đề (60 phút · 40 điểm):</strong> Đọc bảng số liệu, đồ thị tuyến tính, thí nghiệm 2×2, tối ưu Pareto, bảo toàn vật chất, ma trận nhầm lẫn &amp; lấy mẫu phân tầng.</li>
-        <li><strong>Quy chế khóa giờ độc lập:</strong> Hết thời gian mỗi phần máy tự động chuyển sang phần kế tiếp, không được quay lại.</li>
-      </ul>
-    </div>
+    <h2>Bài thi gồm gì</h2>
+    <div class="table-scroll"><table class="clean-table"><thead><tr><th>Phần</th><th>Câu</th><th>Phút</th><th>Điểm tối đa</th><th>Trung bình mỗi câu</th></tr></thead><tbody>
+      <tr><td>Tư duy Toán học</td><td>40</td><td>60</td><td>40</td><td>90 giây</td></tr><tr><td>Tư duy Đọc hiểu</td><td>20</td><td>30</td><td>20</td><td>90 giây, gồm cả đọc bài</td></tr><tr><td>Tư duy Khoa học / Giải quyết vấn đề</td><td>40</td><td>60</td><td>40</td><td>90 giây, gồm cả đọc số liệu</td></tr></tbody></table></div>
+    <p>Độ khó mỗi phần chia theo tỉ lệ khoảng 4 : 3 : 3 giữa tái hiện, suy luận và tư duy bậc cao. TSA không có phần tự luận.</p>
 
-    <div class="card" style="margin-bottom:16px;">
-      <h3 style="margin:0 0 8px;">2. Lấy API Key miễn phí để AI chấm tự luận</h3>
-      <ul style="margin:0;padding-left:18px;color:var(--text-2);line-height:1.7;">
+    <h2>Các dạng câu</h2>
+    <p>Chọn một đáp án, chọn nhiều đáp án, đúng sai từng ý, điền câu trả lời ngắn, kéo thả. Câu nhiều ý chỉ được tính khi đúng <b>tất cả</b> các ý, nên một ý làm vội có thể mất cả câu.</p>
+
+    <h2>Điểm tính thế nào</h2>
+    <p>Điểm không bằng số câu đúng. Trường dùng mô hình IRT: câu khó và câu dễ có trọng số khác nhau, và làm sai nhiều câu dễ sẽ kéo điểm xuống. Vì vậy chiến thuật tốt là chắc câu dễ trước, câu khó sau.</p>
+
+    <h2>Cách làm từng phần</h2>
+    <h3>Toán</h3><ul><li>Lượt một, khoảng 35 phút: làm mọi câu ra hướng ngay. Câu nào nghĩ quá 1 phút chưa ra thì đánh dấu.</li><li>Lượt hai, khoảng 20 phút: quay lại câu đã đánh dấu, từ dễ đến khó.</li><li>5 phút cuối: kiểm tra câu điền số (dấu, đơn vị) và không bỏ trống câu nào.</li></ul>
+    <h3>Đọc hiểu</h3><ul><li>Mỗi văn bản 15 phút: đọc hết bài 3 đến 4 phút, còn lại trả lời.</li><li>Làm câu ghi rõ số đoạn trước, câu ý chính sau cùng.</li><li>Phương án nói chắc hơn bài viết (luôn, mọi, chắc chắn) thường sai.</li></ul>
+    <h3>Khoa học</h3><ul><li>Đọc tên trục, tên cột và đơn vị trước khi đọc câu hỏi.</li><li>Với mỗi thí nghiệm, tự hỏi: cái gì thay đổi, cái gì được đo, cái gì giữ nguyên?</li><li>Dạng quan điểm đối lập: tóm mỗi quan điểm trong một câu, rồi xem bằng chứng chỉ hợp với quan điểm nào.</li></ul>
+
+    <h2>Tuần cuối và ngày thi</h2><ul><li>Thi thử lần cuối trước ngày thi ít nhất 3 ngày. Sau đó chỉ xem sổ lỗi.</li><li>Đi ngủ đúng giờ ba đêm liền trước ngày thi.</li><li>Xem lại giấy báo dự thi về giấy tờ và vật dụng được mang vào phòng.</li></ul>
+
+    <h2>Dành cho người quản trị web</h2>
+    <details><summary>Lấy API key &amp; Cloudflare Worker Proxy (an toàn trên GitHub Pages)</summary><ul>
         <li><strong>Google Gemini API (khuyên dùng):</strong> Mở <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">aistudio.google.com/app/apikey</a> → bấm <em>Create API key</em> → dán vào <a href="#/cai-dat">Cài đặt AI</a> (model gợi ý: <code>gemini-3.5-flash-lite</code> hoặc <code>gemini-3.8-flash</code>).</li>
         <li><strong>Groq API (cực nhanh):</strong> Mở <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">console.groq.com/keys</a> → tạo key bắt đầu bằng <code>gsk_...</code> → chọn <code>llama-3.3-70b-versatile</code> hoặc <code>qwen/qwen3-32b</code>.</li>
         <li><strong>Kiro API (OpenAI-compatible):</strong> Chạy Kiro Crew local gateway (<code>http://localhost:5476/v1</code>), lấy token bằng <code>kirocrew token --bearer</code> và nhớ bật CORS nếu web chạy trên domain HTTPS khác.</li>
       </ul>
-      <div class="alert alert-warn" style="margin-top:10px;margin-bottom:0;">
-        ${icon('alert')} <strong>Bảo mật:</strong> Không bao giờ dán API key thật vào code rồi push lên GitHub public. Web này chỉ lưu API key trong <code>localStorage</code> riêng trên máy bạn.
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;">
-      <h3 style="margin:0 0 8px;">3. Kích hoạt Đăng nhập Google thật (Google OAuth 2.0)</h3>
-      <ol style="margin:0;padding-left:20px;color:var(--text-2);line-height:1.75;">
-        <li>Truy cập <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noreferrer">Google Cloud Console → APIs &amp; Services → Credentials</a>.</li>
-        <li>Tạo Project mới (nếu chưa có) → cấu hình <strong>OAuth consent screen</strong> (chọn External, điền tên app ÔnTSA.vn, thêm email bạn làm Test user).</li>
+      <p><strong>Muốn cả lớp chấm AI trên GitHub Pages mà không lộ key?</strong> Dùng sẵn file <code>worker/ai-proxy.js</code> (Cloudflare Workers miễn phí 100.000 request/ngày):</p>
+      <pre class="code-block">cd worker
+npx wrangler secret put GEMINI_API_KEY
+npx wrangler secret put GROQ_API_KEY   # tùy chọn
+npx wrangler deploy</pre>
+      <p>Sau đó dán URL worker vào <code>defaultProxyUrl</code> trong <code>js/config.js</code> hoặc mục Cài đặt trên web.</p>
+      <div class="alert alert-warn">
+        ${icon('alert')} <strong>Bảo mật:</strong> Tuyệt đối KHÔNG dán API key thật vào code hoặc GitHub Actions build của GitHub Pages public — mọi key nằm trong JS tĩnh đều bị người khác xem trộm và bị Google/Groq thu hồi ngay.
+      </div></details>
+    <details><summary>Bật đăng nhập Google &amp; lưu tiến trình lên Google Drive</summary><ol>
+        <li>Truy cập <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noreferrer">Google Cloud Console → Google Drive API</a> và bấm <strong>Enable</strong>.</li>
+        <li>Vào <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noreferrer">APIs &amp; Services → Credentials</a>, cấu hình <strong>OAuth consent screen</strong> (External, thêm email của bạn làm Test user).</li>
         <li>Bấm <strong>Create Credentials → OAuth client ID</strong> → chọn <strong>Web application</strong>.</li>
         <li>Tại <strong>Authorized JavaScript origins</strong>, thêm đủ các URL sau:
-          <pre class="code-block">http://127.0.0.1:4173
-http://localhost:4173
-https://&lt;ten-github-cua-ban&gt;.github.io
-https://&lt;ten-project&gt;.vercel.app</pre>
+          <pre class="code-block">https://datqg0.github.io
+http://127.0.0.1:4173
+http://127.0.0.1:4175
+http://localhost:4173</pre>
         </li>
         <li>Copy <strong>Client ID</strong> (dạng <code>123456-xxx.apps.googleusercontent.com</code>), dán vào mục <a href="#/cai-dat">Cài đặt → Google Login</a> hoặc điền vào <code>defaultGoogleClientId</code> trong <code>js/config.js</code> rồi push lại lên GitHub!</li>
-      </ol>
-    </div>
-
-    <div class="card">
-      <h3 style="margin:0 0 8px;">4. Cách Deploy lên mạng miễn phí (GitHub Pages / Vercel / Netlify)</h3>
-      <p style="margin:0 0 8px;color:var(--text-2);">Vì ÔnTSA.vn là web tĩnh thuần HTML/CSS/ES Modules (có sẵn file <code>.nojekyll</code>, không cần build), bạn có thể deploy trong chưa đầy 1 phút:</p>
-      <ul style="margin:0;padding-left:18px;color:var(--text-2);line-height:1.75;">
+      </ol></details>
+    <details><summary>Đưa web lên mạng miễn phí</summary><p>Vì ÔnTSA.vn là web tĩnh thuần HTML/CSS/ES Modules (có sẵn file <code>.nojekyll</code>, không cần build), bạn có thể deploy trong chưa đầy 1 phút:</p>
+      <ul>
         <li><strong>GitHub Pages (dễ nhất, giống it-cam-gpu):</strong> Vào repo GitHub → <strong>Settings</strong> → <strong>Pages</strong> → mục <em>Build and deployment</em> chọn <strong>Deploy from a branch</strong> → Branch <code>main</code> / folder <code>/ (root)</code> → <strong>Save</strong>. Sau ~1 phút mở link <code>https://&lt;username&gt;.github.io/&lt;repo&gt;/</code>.</li>
         <li><strong>Vercel:</strong> Vào <a href="https://vercel.com/new" target="_blank" rel="noreferrer">vercel.com/new</a> → Import repo → Framework Preset chọn <strong>Other</strong> → để trống Build Command &amp; Output Directory → bấm <strong>Deploy</strong>.</li>
         <li><strong>Netlify:</strong> Vào <a href="https://app.netlify.com/start" target="_blank" rel="noreferrer">app.netlify.com</a> → Import from Git → để trống Build Command, Publish directory điền <code>.</code> → <strong>Deploy</strong>.</li>
-      </ul>
-    </div>
-  `;
+      </ul></details>
+  </div>`;
 }

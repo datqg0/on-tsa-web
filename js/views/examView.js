@@ -1,205 +1,121 @@
-// Phòng thi thật TSA: danh sách đề + render câu hỏi tương tác đủ 5 dạng + bảng dữ liệu khoa học
-import { MOCK_EXAMS, PASSAGES, SCIENCE_CASES } from '../data/questionBank.js';
-import { loadState } from '../storage.js';
+// Phòng thi: danh sách đề, trang dặn dò trước giờ làm bài, và trang chữa bài sau khi nộp
+import { MOCK_EXAMS } from '../data/bank.js';
+import { getModuleById } from '../data/curriculum.js';
 import { icon } from '../icons.js';
-import { escapeHtml, formatDuration, renderRichText } from '../mathFormat.js';
+import { escapeHtml, formatDuration } from '../mathFormat.js';
+import { loadDraft, loadState } from '../storage.js';
+import { renderContextPanel, renderExplain, renderQuestionWidget } from './questionView.js';
+
+const best = (s, id) => (s.examResults[id] ? `<span class="best">Cao nhất ${s.examResults[id].rawCorrect}/${s.examResults[id].total} câu</span>` : '<span class="muted">Chưa làm</span>');
+
+function examRow(ex, s) {
+  return `<article class="exam-row">
+    <div class="exam-info"><h3>${escapeHtml(ex.title)}</h3><p>${escapeHtml(ex.desc)}</p>
+      <p class="muted">Văn bản đọc: ${escapeHtml(ex.subtitle)}</p></div>
+    <div class="exam-go">${best(s, ex.id)}
+      <a class="btn btn-primary" href="#/thi/${ex.id}">Thi cả đề, 150 phút</a>
+      <div class="part-links">Chỉ một phần: <a href="#/thi/${ex.id}?part=math">Toán</a><a href="#/thi/${ex.id}?part=reading">Đọc hiểu</a><a href="#/thi/${ex.id}?part=science">Khoa học</a></div>
+    </div></article>`;
+}
 
 export function renderExamCatalogView() {
   const s = loadState();
+  const draft = loadDraft();
+  const [near, base] = [MOCK_EXAMS.filter((e) => e.tier === 'sat-thi'), MOCK_EXAMS.filter((e) => e.tier !== 'sat-thi')];
   return `
-    <div class="crumb"><a href="#/">Trang chủ</a> › <span>Phòng thi thật TSA</span></div>
+    <header class="page-head"><h1>Phòng thi</h1>
+      <p>Mỗi phần có đồng hồ riêng, hết giờ là khoá, đúng như thi thật. Câu nhiều ý phải đúng hết mới được tính.</p></header>
+    ${draft ? `<div class="notice"><div><b>Em đang làm dở: ${escapeHtml(draft.title)}</b><span>Phần ${draft.pi + 1}, còn ${formatDuration(draft.remain)}.</span></div><a class="btn btn-primary" href="#/thi/${draft.examId}${draft.onlyPart ? `?part=${draft.onlyPart}` : ''}">Làm tiếp</a></div>` : ''}
 
-    <div class="hero-banner" style="padding:22px 26px;grid-template-columns:1.5fr 1fr;margin-bottom:18px;">
-      <div>
-        <div class="hero-eyebrow">${icon('lock')} Mô phỏng quy chế phòng thi ĐHBK Hà Nội</div>
-        <h1 class="hero-title" style="font-size:24px;">3 đề thi thật chuẩn 100 câu · Khóa giờ 3 phần</h1>
-        <p class="hero-desc" style="margin-bottom:0;">
-          Mỗi phần có đồng hồ riêng biệt: <strong>Toán 60 phút → Đọc hiểu 30 phút → Khoa học 60 phút</strong>.
-          Hết giờ hoặc bấm nộp phần nào sẽ khóa và chuyển phần kế tiếp (không quay lại làm bù). Bạn cũng có thể luyện riêng từng phần!
-        </p>
-      </div>
-      <div class="hero-panel">
-        <div class="hero-panel-title">Quy tắc chấm chuẩn TSA</div>
-        <div style="font-size:12.5px;line-height:1.6;">
-          • Trắc nghiệm chọn 1: +1 điểm.<br>
-          • Đúng/Sai &amp; Kéo–thả: <strong>đúng hết mọi ý</strong> mới được tính điểm câu.<br>
-          • Điền số: chấp nhận phân số tối giản (vd <code>96/11</code>) hoặc thập phân (vd <code>12,875</code>).<br>
-          • Nộp xong xem ngay 100% lời giải + nút <strong>Hỏi AI giải thích sâu</strong>.
-        </div>
-      </div>
-    </div>
+    <section class="block"><h2>Đề sát thi</h2><p class="lead">Văn bản dài 700 đến 800 từ, đồ thị thí nghiệm, đủ sáu dạng câu. Để dành cho lúc em có trọn 150 phút.</p>
+      ${near.map((e) => examRow(e, s)).join('')}
+      <article class="exam-row is-mix"><div class="exam-info"><h3>Đề trộn</h3><p>Web chọn 100 câu từ toàn bộ kho theo ma trận chuyên đề và mức độ. Mỗi lần mở là một đề khác.</p></div>
+        <div class="exam-go">${best(s, 'tron')}<a class="btn btn-primary" href="#/thi/tron">Tạo đề và thi</a></div></article>
+    </section>
 
-    <div class="exam-grid">
-      ${MOCK_EXAMS.map((ex) => {
-        const res = s.examResults[ex.id];
-        return `
-          <div class="exam-card full">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="chip chip-red">${ex.code} · FULL 100 CÂU</span>
-              <span class="chip chip-green">${icon('check')} Đã kiểm chứng</span>
-            </div>
-            <h3>${escapeHtml(ex.title)}</h3>
-            <p style="margin:0;font-size:12.5px;color:var(--text-muted);">${escapeHtml(ex.desc)}</p>
-            <div style="font-size:12px;color:var(--text-2);background:var(--surface-alt);padding:8px 10px;border-radius:8px;">
-              <strong>Ngữ liệu:</strong> ${escapeHtml(ex.subtitle)}
-            </div>
-            ${res ? `
-              <div class="alert alert-ok" style="margin:0;padding:8px 10px;font-size:12px;">
-                Cao nhất: <strong>${res.bestScore}/100</strong> (${formatDuration(res.bestTimeSec)}) · ${res.attempts} lần thi
-              </div>
-            ` : `<div style="font-size:12px;color:var(--text-muted);">Chưa làm đề này — hãy thử sức ngay!</div>`}
-            <a class="btn btn-danger" href="#/thi/${ex.id}">${icon('play')} Thi Full 100 câu (150 phút)</a>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-              <a class="btn btn-outline btn-sm" href="#/thi/${ex.id}?part=math">Toán 60'</a>
-              <a class="btn btn-outline btn-sm" href="#/thi/${ex.id}?part=reading">Đọc 30'</a>
-              <a class="btn btn-outline btn-sm" href="#/thi/${ex.id}?part=science">KH 60'</a>
-            </div>
-          </div>
-        `;
-      }).join('')}
-    </div>
-  `;
+    <section class="block"><h2>Kiểm tra nhanh</h2><p class="lead">Khi chỉ có 15 đến 35 phút. Nhịp độ giống phòng thi.</p>
+      <div class="quick-list">
+        ${[['nhanh-toan', 'Toán', '15 câu, 22 phút', 'toan'], ['nhanh-doc-hieu', 'Đọc hiểu', '1 văn bản, 15 phút', 'doc-hieu'], ['nhanh-khoa-hoc', 'Khoa học', '15 câu, 22 phút', 'khoa-hoc'], ['dau-vao', 'Bài đo đầu vào', '24 câu, 35 phút', '']].map(([id, t, d, sec]) => `<a class="quick sec-${sec}" href="#/thi/${id}"><b>${t}</b><span>${d}</span></a>`).join('')}
+      </div></section>
+
+    <section class="block"><h2>Đề nền tảng</h2><p class="lead">Ngữ liệu ngắn hơn đề thật. Ba đề cùng khuôn, khác số liệu, nên hợp để kiểm tra em đã sửa được lỗi cũ chưa.</p>
+      ${base.map((e) => examRow(e, s)).join('')}</section>`;
 }
 
-export function renderDataTable(table) {
-  if (!table || !table.headers) return '';
-  return `
-    <div class="data-table-wrap">
-      <table class="tsa-table">
-        <thead><tr>${table.headers.map((h) => `<th>${renderRichText(h)}</th>`).join('')}</tr></thead>
-        <tbody>${table.rows.map((r) => `<tr>${r.map((c) => `<td>${renderRichText(c)}</td>`).join('')}</tr>`).join('')}</tbody>
-      </table>
-    </div>
-  `;
+export function renderExamIntro(exam, draft, otherDraft) {
+  const total = exam.parts.reduce((a, p) => a + p.questions.length, 0);
+  const mins = exam.parts.reduce((a, p) => a + p.minutes, 0);
+  return `<div class="intro">
+    <h1>${escapeHtml(exam.title)}</h1>
+    <p class="lead">${total} câu trong ${mins} phút.</p>
+    <table class="clean-table"><thead><tr><th>Phần</th><th>Số câu</th><th>Thời gian</th><th>Nhịp nên giữ</th></tr></thead>
+      <tbody>${exam.parts.map((p) => `<tr><td>${escapeHtml(p.label)}</td><td>${p.questions.length}</td><td>${p.minutes} phút</td><td>${Math.round((p.minutes * 60) / Math.max(1, p.questions.length))} giây mỗi câu</td></tr>`).join('')}</tbody></table>
+    <ul class="rules">
+      <li>Nộp phần nào là khoá phần đó.</li>
+      <li>Câu đúng sai, chọn nhiều, kéo thả phải đúng tất cả các ý.</li>
+      <li>Quá 2 phút chưa ra hướng thì đánh dấu và đi tiếp. Bấm phím F để đánh dấu, phím mũi tên để chuyển câu.</li>
+      <li>Chuẩn bị giấy nháp. Bài được lưu tự động, lỡ tắt trang vẫn làm tiếp được.</li>
+    </ul>
+    ${otherDraft ? `<p class="alert alert-warn">Em còn bài dở "${escapeHtml(otherDraft.title)}". Bắt đầu đề này sẽ xoá bài dở đó.</p>` : ''}
+    <div class="btn-row">
+      ${draft ? `<button type="button" class="btn btn-primary btn-lg" data-resume>Làm tiếp, còn ${formatDuration(draft.remain)}</button><button type="button" class="btn btn-outline btn-lg" data-start>Làm lại từ đầu</button>` : '<button type="button" class="btn btn-primary btn-lg" data-start>Bắt đầu tính giờ</button>'}
+      <a class="btn btn-ghost btn-lg" href="#/phong-thi">Để sau</a>
+    </div></div>`;
 }
 
-export function renderContextPanel(q) {
-  if (q.passageId && PASSAGES[q.passageId]) {
-    const p = PASSAGES[q.passageId];
-    return `
-      <aside class="passage-panel">
-        <span class="chip chip-green" style="margin-bottom:6px;">Văn bản đọc hiểu</span>
-        <h4>${escapeHtml(p.title)}</h4>
-        ${p.paragraphs.map((para) => `<p>${renderRichText(para)}</p>`).join('')}
-      </aside>
-    `;
-  }
-  if (q.caseId && SCIENCE_CASES[q.caseId]) {
-    const c = SCIENCE_CASES[q.caseId];
-    return `
-      <aside class="passage-panel" style="border-color:#fed7aa;background:#fffbf5;">
-        <span class="chip chip-orange-soft" style="margin-bottom:6px;">Hồ sơ thí nghiệm</span>
-        <h4>${escapeHtml(c.title)}</h4>
-        <p>${renderRichText(c.text)}</p>
-        ${renderDataTable(c.table)}
-      </aside>
-    `;
-  }
-  return '';
+const FILTERS = {
+  'sai-1': ['Sai câu mức 1', (x) => !x.ev.correct && x.q.difficulty === 1],
+  'sai-2': ['Sai câu mức 2', (x) => !x.ev.correct && x.q.difficulty === 2],
+  'sai-3': ['Sai câu mức 3', (x) => !x.ev.correct && x.q.difficulty === 3],
+  sai: ['Tất cả câu sai', (x) => !x.ev.correct],
+  lau: ['Quá 3 phút', (x) => x.time > 180],
+  het: ['Cả đề', () => true],
+};
+
+function advice(items) {
+  const wrong = (d) => items.filter(FILTERS[`sai-${d}`][1]).length;
+  const blank = items.filter((x) => !x.ev.answered).length;
+  const slowWrong = items.filter((x) => x.time > 180 && !x.ev.correct);
+  const out = [];
+  if (wrong(1)) out.push(`Sửa ${wrong(1)} câu mức 1 trước. Đây là điểm em có thể lấy lại nhanh nhất.`);
+  if (slowWrong.length) out.push(`${slowWrong.length} câu em làm quá 3 phút mà vẫn sai, tốn ${Math.round(slowWrong.reduce((a, x) => a + x.time, 0) / 60)} phút. Lần sau đánh dấu và bỏ qua sớm hơn.`);
+  if (blank >= 3) out.push(`${blank} câu bỏ trống. Dành 3 phút cuối mỗi phần để điền nốt, đừng để trống.`);
+  if (wrong(2)) out.push(`Tiếp theo là ${wrong(2)} câu mức 2. Tự làm lại trước khi đọc lời giải.`);
+  if (wrong(3) && !wrong(1)) out.push(`Em đã chắc phần cơ bản. Giờ chọn vài câu mức 3 cùng một chuyên đề để đào sâu.`);
+  return out.slice(0, 3);
 }
 
-export function renderQuestionWidget(q, userAnswer, { locked = false, reveal = false, evalResult = null, selectedChip = '' } = {}) {
-  const typeLabel = {
-    mcq: 'Chọn 1 đáp án',
-    number: 'Điền số / phân số',
-    tf: 'Đúng / Sai (đúng cả 2 ý)',
-    drag: 'Kéo – thả / ghép ô',
-    text: 'Điền cụm từ / số đoạn',
-  }[q.type] || q.type;
-
-  let bodyHtml = '';
-
-  if (q.type === 'mcq') {
-    bodyHtml = `<div class="opt-list">
-      ${q.options.map((opt, idx) => {
-        const cls = ['opt-btn'];
-        const isSel = userAnswer !== null && userAnswer !== undefined && Number(userAnswer) === idx;
-        if (reveal) {
-          if (idx === q.answer) cls.push('correct');
-          else if (isSel && idx !== q.answer) cls.push('wrong');
-        } else if (isSel) {
-          cls.push('selected');
-        }
-        return `
-          <button type="button" class="${cls.join(' ')}" data-ans-mcq="${idx}" ${locked ? 'disabled' : ''}>
-            <span class="opt-letter">${String.fromCharCode(65 + idx)}</span>
-            <span>${renderRichText(opt)}</span>
-          </button>
-        `;
-      }).join('')}
-    </div>`;
-  } else if (q.type === 'number' || q.type === 'text') {
-    const ph = q.type === 'number' ? 'Nhập số hoặc phân số (VD: 96/11 hoặc 12,875)' : 'Nhập đúng cụm từ trong bài hoặc số đoạn (1–4)';
-    bodyHtml = `
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <input type="text" class="input-answer" id="q-text-input" value="${escapeHtml(userAnswer ?? '')}" placeholder="${ph}" ${locked ? 'disabled' : ''} autocomplete="off">
-      </div>
-      ${q.type === 'number' ? '<div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Chấp nhận phân số tối giản (vd <code>8/13</code>) hoặc số thập phân (dấu phẩy hay chấm đều được).</div>' : ''}
-    `;
-  } else if (q.type === 'tf') {
-    const arr = Array.isArray(userAnswer) ? userAnswer : q.statements.map(() => null);
-    bodyHtml = `<div class="tf-list">
-      ${q.statements.map((st, idx) => {
-        const val = arr[idx];
-        const rowCls = ['tf-row'];
-        if (reveal) {
-          rowCls.push(val === st.answer ? 'correct' : 'wrong');
-        }
-        return `
-          <div class="${rowCls.join(' ')}">
-            <div class="tf-text"><strong>${String.fromCharCode(97 + idx)})</strong> ${renderRichText(st.text)}
-              ${reveal ? `<span class="chip ${st.answer ? 'chip-green' : 'chip-red'}" style="margin-left:6px;">Đáp án: ${st.answer ? 'Đúng' : 'Sai'}</span>` : ''}
-            </div>
-            <div class="tf-toggle">
-              <button type="button" class="tf-btn ${val === true ? 'active' : ''}" data-ans-tf="${idx}:true" ${locked ? 'disabled' : ''}>Đúng</button>
-              <button type="button" class="tf-btn ${val === false ? 'active' : ''}" data-ans-tf="${idx}:false" ${locked ? 'disabled' : ''}>Sai</button>
-            </div>
-          </div>
-        `;
-      }).join('')}
-    </div>`;
-  } else if (q.type === 'drag') {
-    const arr = Array.isArray(userAnswer) ? userAnswer : q.blanks.map(() => '');
-    bodyHtml = `
-      <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px;">
-        Cách làm: <strong>bấm chọn 1 ô ở ngân hàng</strong> (hoặc kéo trực tiếp) rồi <strong>bấm vào vị trí muốn điền</strong>.
-      </div>
-      <div class="drag-bank">
-        ${q.bank.map((item) => `
-          <button type="button" class="bank-chip ${selectedChip === item ? 'selected' : ''}" draggable="${!locked}" data-bank-chip="${escapeHtml(item)}" ${locked ? 'disabled' : ''}>
-            ${renderRichText(item)}
-          </button>
-        `).join('')}
-      </div>
-      <div class="blank-list">
-        ${q.blanks.map((bl, idx) => {
-          const placed = arr[idx] || '';
-          const okSlot = reveal && evalResult?.subCorrect ? evalResult.subCorrect[idx] : null;
-          return `
-            <div class="blank-row" style="${reveal ? (okSlot ? 'border-color:var(--green);background:var(--green-soft);' : 'border-color:var(--red);background:var(--red-soft);') : ''}">
-              <strong>${renderRichText(bl.label)}</strong>
-              <button type="button" class="blank-slot" data-blank-slot="${idx}" ${locked ? 'disabled' : ''}>
-                ${placed ? renderRichText(placed) : '<em>Bấm để điền...</em>'}
-              </button>
-              ${placed && !locked ? `<button type="button" class="btn btn-ghost btn-sm" data-blank-clear="${idx}">Xóa</button>` : ''}
-              ${reveal ? `<span class="chip chip-green">Đáp án: ${escapeHtml(bl.answer)}</span>` : ''}
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
-  }
-
+export function renderExamResult(exam, items, sections, timeSec, filter, wrongBook) {
+  const ok = items.filter((x) => x.ev.correct).length;
+  const mods = new Map();
+  items.forEach((x) => { const m = mods.get(x.q.moduleId) || { ok: 0, n: 0 }; m.n += 1; if (x.ev.correct) m.ok += 1; mods.set(x.q.moduleId, m); });
+  const lv = [1, 2, 3].map((d) => { const own = items.filter((x) => (x.q.difficulty || 1) === d); return { d, n: own.length, ok: own.filter((x) => x.ev.correct).length }; }).filter((x) => x.n);
+  const shown = items.filter(FILTERS[filter][1]);
+  let ctx = null;
+  const tips = advice(items);
   return `
-    <div class="q-head">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <span class="chip chip-navy">${q.id}</span>
-        <span class="chip chip-blue">${typeLabel}</span>
-        <span class="chip chip-gray">Mức ${q.difficulty || 1}</span>
-      </div>
+    <header class="result-head">
+      <div><h1>Đúng ${ok} trên ${items.length} câu</h1>
+        <p>${escapeHtml(exam.title)}, làm trong ${timeSec < 60 ? 'chưa đến 1 phút' : `${Math.round(timeSec / 60)} phút`}.</p></div>
+      <div class="result-parts">${Object.values(sections).map((p) => `<div><b>${p.correct}/${p.total}</b><span>${escapeHtml(p.label)}</span></div>`).join('')}</div>
+    </header>
+    ${exam.isFull ? '<p class="irt-note">Đây là số câu đúng, chưa phải điểm TSA. Điểm thật được tính theo độ khó của từng câu (mô hình IRT). Để hình dung: năm 2026 điểm trung bình khoảng 55, chỉ 175 em trên 80 trong gần 60.000 lượt thi.</p>' : ''}
+
+    <div class="result-grid">
+      <section class="vo tips"><h2>Thầy dặn</h2>${tips.length ? `<ol>${tips.map((t) => `<li class="but-do">${t}</li>`).join('')}</ol>` : '<p class="but-do">Không sai câu nào. Chuyển sang đề khó hơn nhé.</p>'}</section>
+      <section class="panel"><h2>Theo mức độ</h2>${lv.map((x) => `<div class="meter-row"><span>Mức ${x.d}</span><div class="meter"><i style="width:${(x.ok / x.n) * 100}%"></i></div><b>${x.ok}/${x.n}</b></div>`).join('')}
+        <h2 class="mt">Theo chuyên đề</h2>${[...mods.entries()].sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).map(([id, x]) => { const m = getModuleById(id); return `<a class="meter-row" href="#/chuyen-de/${m.section}/${id}"><span title="${escapeHtml(m.title)}">${m.code}</span><div class="meter sec-${m.section}"><i style="width:${(x.ok / x.n) * 100}%"></i></div><b>${x.ok}/${x.n}</b></a>`; }).join('')}</section>
     </div>
-    ${q.table ? renderDataTable(q.table) : ''}
-    <div class="q-stem">${renderRichText(q.stem)}</div>
-    ${bodyHtml}
-  `;
+
+    <section class="block"><h2>Chữa bài</h2>
+      <div class="filter-row">${Object.entries(FILTERS).map(([id, [t, fn]]) => { const n = items.filter(fn).length; return `<button type="button" class="filter-btn ${id === filter ? 'active' : ''}" data-filter="${id}" ${n ? '' : 'disabled'} aria-pressed="${id === filter}">${t} (${n})</button>`; }).join('')}</div>
+      <div class="review-list">${shown.length ? shown.map((x) => {
+        const key = x.q.passageId || x.q.caseId || null;
+        const show = key && key !== ctx;
+        ctx = key;
+        return `${show ? `<details class="ctx-fold"><summary>Mở ${x.q.passageId ? 'văn bản' : 'ngữ liệu'} của các câu dưới đây</summary>${renderContextPanel(x.q)}</details>` : ''}
+        <article class="q-card" data-rev="${x.q.id}">${renderQuestionWidget(x.q, x.ans, { locked: true, reveal: true, evalResult: x.ev, number: x.part.questions.indexOf(x.q) + 1 })}${renderExplain(x.q, x.ev, { reason: wrongBook[x.q.id]?.reason, timeSec: x.time })}</article>`;
+      }).join('') : '<p class="muted">Không có câu nào trong nhóm này.</p>'}</div>
+      <div class="btn-row"><a class="btn btn-primary" href="#/">Về trang hôm nay</a><a class="btn btn-outline" href="#/phong-thi">Chọn đề khác</a></div>
+    </section>`;
 }

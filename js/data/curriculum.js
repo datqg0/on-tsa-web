@@ -19,6 +19,43 @@ export const LEVELS = [
 ];
 
 export const MODULES = [
+  // ===== LẤY GỐC (học chậm, từng bước nhỏ) =====
+  {
+    id: 'g01', code: 'G01', section: 'toan', level: 'goc', levelLabel: 'LẤY GỐC', icon: 'math',
+    title: 'Số và phép tính',
+    desc: 'Số âm, phân số, phần trăm, đổi đơn vị, luỹ thừa và căn. Tính chắc tay trước khi học tiếp.',
+    hours: '6 giờ', target: 'Không còn mất điểm vì sai dấu, sai phân số, sai đơn vị',
+    lessons: [
+      { n: 1, title: 'Số âm và thứ tự phép tính', time: '60 phút' },
+      { n: 2, title: 'Phân số', time: '70 phút' },
+      { n: 3, title: 'Tỉ số, phần trăm và đổi đơn vị', time: '70 phút' },
+      { n: 4, title: 'Luỹ thừa và căn bậc hai', time: '60 phút' },
+    ],
+  },
+  {
+    id: 'g02', code: 'G02', section: 'toan', level: 'goc', levelLabel: 'LẤY GỐC', icon: 'math',
+    title: 'Chữ và phương trình',
+    desc: 'Thu gọn biểu thức, giải phương trình bậc nhất, bậc hai, bất phương trình, và dịch đề bằng lời thành phương trình.',
+    hours: '8 giờ', target: 'Tự lập và giải được phương trình của một bài toán đố',
+    lessons: [
+      { n: 1, title: 'Biểu thức có chữ', time: '60 phút' },
+      { n: 2, title: 'Phương trình bậc nhất và hệ phương trình', time: '70 phút' },
+      { n: 3, title: 'Đọc đề bằng lời, lập phương trình', time: '90 phút' },
+      { n: 4, title: 'Hằng đẳng thức và phương trình bậc hai', time: '90 phút' },
+      { n: 5, title: 'Bất phương trình và trục số', time: '70 phút' },
+    ],
+  },
+  {
+    id: 'g03', code: 'G03', section: 'toan', level: 'goc', levelLabel: 'LẤY GỐC', icon: 'math',
+    title: 'Đồ thị, hình và số liệu',
+    desc: 'Toạ độ, đường thẳng, parabol, hình học căn bản, đọc bảng và biểu đồ. Bài cuối là gốc của phần Khoa học.',
+    hours: '5 giờ', target: 'Đọc được mọi đồ thị và bảng số liệu trong đề',
+    lessons: [
+      { n: 1, title: 'Toạ độ, hàm số và đồ thị', time: '80 phút' },
+      { n: 2, title: 'Hình học căn bản', time: '80 phút' },
+      { n: 3, title: 'Đọc bảng, biểu đồ và thí nghiệm', time: '70 phút' },
+    ],
+  },
   // ===== TƯ DUY TOÁN HỌC (6 chuyên đề) =====
   {
     id: 't01',
@@ -28,7 +65,7 @@ export const MODULES = [
     levelLabel: 'TỪ GỐC',
     poster: 'poster-math',
     icon: 'math',
-    title: 'Từ gốc Đại số & Số học',
+    title: 'Đại số & Số học',
     desc: 'Xây lại toàn bộ gốc rễ: phân số, tỉ lệ bản đồ, tốc độ trung bình, phương trình/bất PT bậc 1–2, lũy thừa, chia hết, số dư đồng dư và quy luật dãy số.',
     hours: '14 giờ',
     target: 'Giành trọn 10–12 câu dễ & trung bình đầu phần Toán',

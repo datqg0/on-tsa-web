@@ -1,88 +1,62 @@
-// Trang chi tiết chuyên đề (phong cách Moon.vn: 2 cột + hộp HỌC PHÍ sticky bên phải)
-import { getModuleById, getSectionInfo } from '../data/curriculum.js';
-import { ALL_QUESTIONS } from '../data/questionBank.js';
-import { loadState } from '../storage.js';
+// Danh mục bài học và trang từng chuyên đề
+import { MODULES, SECTIONS, getModuleById, getSectionInfo, getTotalLessonsCount } from '../data/curriculum.js';
+import { ALL_QUESTIONS } from '../data/bank.js';
+import { GOC, isGoc } from '../data/goc/index.js';
+import { BOOK } from '../data/book/index.js';
 import { icon } from '../icons.js';
 import { escapeHtml } from '../mathFormat.js';
+import { bookProgress, loadState, skillOf } from '../storage.js';
+
+const exercisesOf = (key) => BOOK[key]?.ex || GOC[key].all;
+
+const NOTE = {
+  toan: '40 câu, 60 phút. Phần chiếm nhiều điểm nhất cùng với Khoa học.',
+  'doc-hieu': '20 câu, 30 phút. Hai văn bản dài, mỗi văn bản khoảng 10 câu.',
+  'khoa-hoc': '40 câu, 60 phút. Không cần nhớ nhiều công thức, cần đọc đúng số liệu.',
+};
+
+const rows = (s, mods) => mods.map((m) => {
+  const done = m.lessons.filter((l) => s.readLessons[`${m.id}/${l.n}`]).length;
+  const k = skillOf(s, m.id);
+  return `<a class="mod-row" href="#/chuyen-de/${m.section}/${m.id}"><span class="mod-code">${m.code}</span>
+    <span class="mod-main"><b>${escapeHtml(m.title)}</b><span>${escapeHtml(m.desc)}</span></span>
+    <span class="mod-side"><span class="pips" aria-label="Đã học ${done} trên ${m.lessons.length} bài">${m.lessons.map((l) => `<i class="${s.readLessons[`${m.id}/${l.n}`] ? 'on' : ''}"></i>`).join('')}</span><span class="skill-tag t-${k.tone}">${k.pct === null ? `${done}/${m.lessons.length} bài` : `${k.pct}% đúng`}</span></span></a>`;
+}).join('');
+
+export function renderLessonsIndex(only = null) {
+  const s = loadState();
+  const secs = SECTIONS.filter((x) => !only || x.id === only);
+  return `<header class="page-head"><h1>${only ? escapeHtml(secs[0].label) : 'Bài học'}</h1><p>${getTotalLessonsCount()} bài trong ${MODULES.length} chuyên đề. Phần Lấy gốc đi từng bước nhỏ; các bài sau có lý thuyết, dạng bài mẫu và vở bài tập ba mức.</p>
+      <nav class="filter-row" aria-label="Lọc theo phần thi"><a class="filter-btn ${only ? '' : 'active'}" href="#/bai-hoc">Cả ba phần</a>${SECTIONS.map((x) => `<a class="filter-btn ${only === x.id ? 'active' : ''}" href="#/chuyen-de/${x.id}">${escapeHtml(x.short)}</a>`).join('')}</nav></header>
+    ${!only || only === 'toan' ? `<section class="block sec-toan goc-block"><h2>Lấy gốc</h2><p class="lead">Học phần này trước, thật chậm. Mỗi bước dạy một ý, xem một ví dụ rồi làm năm câu. Câu sai được hỏi lại cho đến khi đúng.</p>
+      <div class="mod-list">${rows(s, MODULES.filter((m) => isGoc(m.id)))}</div>
+      <p class="goc-skip">${s.skipGoc ? 'Phần này đang được bỏ khỏi lịch học.' : 'Đã vững gốc rồi?'} <button type="button" class="link-btn" data-skip-goc="${s.skipGoc ? '' : '1'}">${s.skipGoc ? 'Đưa lại vào lịch' : 'Bỏ phần này khỏi lịch học'}</button></p></section>` : ''}
+    ${secs.map((sec) => `<section class="block sec-${sec.id}"><h2>${escapeHtml(sec.label)}</h2><p class="lead">${NOTE[sec.id]}</p>
+      <div class="mod-list">${rows(s, MODULES.filter((m) => m.section === sec.id && !isGoc(m.id)))}</div></section>`).join('')}`;
+}
 
 export function renderModuleView(modId) {
   const mod = getModuleById(modId);
-  if (!mod) {
-    return `<div class="card"><h2>Không tìm thấy chuyên đề</h2><p><a href="#/">← Quay về trang chủ</a></p></div>`;
-  }
+  if (!mod) return '<div class="done-panel"><h2>Không có chuyên đề này</h2><p><a href="#/bai-hoc">Về danh sách bài học</a></p></div>';
   const sec = getSectionInfo(mod.section);
   const s = loadState();
-  const doneCount = mod.lessons.filter((l) => s.readLessons[`${mod.id}/${l.n}`]).length;
-  const pct = Math.round((doneCount / mod.lessons.length) * 100);
-  const relatedQs = ALL_QUESTIONS.filter((q) => q.moduleId === mod.id);
-  const drillStats = s.moduleDrills[mod.id];
-
-  return `
-    <div class="crumb">
-      <a href="#/">Trang chủ</a> › <a href="#/chuyen-de/${sec.id}">${escapeHtml(sec.label)}</a> › <span>${mod.code}</span>
-    </div>
-
-    <div class="course-poster ${mod.poster}" style="height:auto;padding:24px 28px;border-radius:16px;margin-bottom:18px;">
-      <div class="poster-top">
-        <span class="poster-code">${mod.code} · ${escapeHtml(sec.label)}</span>
-        <span class="poster-ribbon">${escapeHtml(mod.levelLabel)}</span>
-      </div>
-      <h1 style="margin:12px 0 6px;font-size:26px;font-weight:800;position:relative;z-index:2;">${escapeHtml(mod.title)}</h1>
-      <p style="margin:0;max-width:740px;opacity:.95;position:relative;z-index:2;">${escapeHtml(mod.desc)}</p>
-    </div>
-
-    <div class="detail-grid">
-      <div style="display:flex;flex-direction:column;gap:16px;">
-        <div class="card">
-          <h2 style="margin:0 0 8px;font-size:18px;">Mục tiêu chuyên đề</h2>
-          <p style="margin:0 0 12px;color:var(--text-2);">${escapeHtml(mod.target)}</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <span class="chip chip-orange">${icon('play')} ${mod.lessons.length} bài giảng</span>
-            <span class="chip chip-green">${icon('check')} ${relatedQs.length} câu bài tập đã xác thực</span>
-            <span class="chip chip-blue">${icon('clock')} Thời lượng gợi ý: ${escapeHtml(mod.hours)}</span>
-          </div>
-        </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-            <h2 style="margin:0;font-size:18px;">Danh sách bài giảng</h2>
-            <span class="chip ${pct === 100 ? 'chip-green' : 'chip-blue'}">Đã học ${doneCount}/${mod.lessons.length} (${pct}%)</span>
-          </div>
-          <div class="lesson-list">
-            ${mod.lessons.map((l) => {
-              const done = !!s.readLessons[`${mod.id}/${l.n}`];
-              return `
-                <a class="lesson-row ${done ? 'done' : ''}" href="#/bai-hoc/${mod.id}/${l.n}">
-                  <span class="lesson-num">${done ? icon('check') : l.n}</span>
-                  <div class="lesson-meta">
-                    <strong>Bài ${l.n}: ${escapeHtml(l.title)}</strong>
-                    <small>${escapeHtml(l.time)} · Lý thuyết + Công thức + Ví dụ mẫu + Bẫy TSA</small>
-                  </div>
-                  <span class="btn btn-sm ${done ? 'btn-outline' : 'btn-primary'}">${done ? 'Xem lại' : 'Học ngay'}</span>
-                </a>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      </div>
-
-      <aside class="tuition-box">
-        <span class="chip chip-navy">TỔNG QUAN CHUYÊN ĐỀ</span>
-        <div class="tuition-price" style="color:var(--green-dark);">MIỄN PHÍ</div>
-        <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-2);">Bao gồm lý thuyết từ gốc, giải thích chi tiết từng câu &amp; gia sư AI.</p>
-        <div style="margin-bottom:12px;">
-          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-            <span>Tiến độ đọc bài</span><strong>${pct}%</strong>
-          </div>
-          <div class="progress-track"><div class="progress-fill ${pct === 100 ? 'green' : ''}" style="width:${pct}%"></div></div>
-        </div>
-        ${drillStats ? `<div class="alert alert-ok" style="margin:8px 0 12px;font-size:12px;">Kỷ lục luyện tập: <strong>${drillStats.bestPct}%</strong> (${drillStats.attempts} lượt)</div>` : ''}
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <a class="btn btn-primary" href="#/bai-hoc/${mod.id}/1">${icon('play')} Bắt đầu học từ Bài 1</a>
-          <a class="btn btn-orange" href="#/luyen-tap?module=${mod.id}">${icon('target')} Luyện ${relatedQs.length} câu ${mod.code}</a>
-          <a class="btn btn-outline" href="#/tu-luan">${icon('pen')} Tự luận AI liên quan</a>
-        </div>
-      </aside>
-    </div>
-  `;
+  const qs = ALL_QUESTIONS.filter((q) => q.moduleId === mod.id);
+  const k = skillOf(s, mod.id);
+  const nextL = mod.lessons.find((l) => !s.readLessons[`${mod.id}/${l.n}`]) || mod.lessons[0];
+  return `<div class="sec-${sec.id}">
+    <nav class="crumb"><a href="#/bai-hoc">Bài học</a><a href="#/chuyen-de/${sec.id}">${escapeHtml(sec.label)}</a></nav>
+    <header class="page-head"><h1>${mod.code}. ${escapeHtml(mod.title)}</h1><p>${escapeHtml(mod.desc)}</p>
+      <div class="btn-row"><a class="btn btn-primary" href="#/bai-hoc/${mod.id}/${nextL.n}">Học bài ${nextL.n}</a><a class="btn btn-outline" href="#/luyen-tap?module=${mod.id}&n=10&start=1">Luyện 10 câu</a></div></header>
+    <div class="mod-page">
+      <ol class="lesson-list">${mod.lessons.map((l) => {
+        const key = `${mod.id}/${l.n}`;
+        const st = (s.mastery[key] || 0) >= 3 ? 'Thành thạo' : s.readLessons[key] ? 'Đã học' : '';
+        const p = bookProgress(s, exercisesOf(key).map((q) => q.id));
+        return `<li><a class="lesson-row ${s.readLessons[key] ? 'done' : ''}" href="#/bai-hoc/${key}"><span class="tick">${s.readLessons[key] ? icon('check') : l.n}</span><b>${escapeHtml(l.title)}</b><span class="muted">${[st, p.done ? `${p.done}/${p.total} bài tập` : `${p.total} bài tập`].filter(Boolean).join(', ')}</span></a></li>`;
+      }).join('')}</ol>
+      <aside class="panel"><h2>Kho luyện tập</h2>
+        ${[1, 2, 3].map((d) => { const n = qs.filter((q) => q.difficulty === d).length; return `<a class="level-link ${n ? '' : 'off'}" href="${n ? `#/luyen-tap?module=${mod.id}&difficulty=${d}&n=10&start=1` : '#/luyen-tap'}"><span>Mức ${d}</span><b>${n} câu</b></a>`; }).join('')}
+        <p class="muted small">${k.pct === null ? 'Làm vài câu để web đo được mức của em.' : `Gần đây em đúng ${k.pct}% trong ${k.n} câu.`}</p>
+        <p class="small"><b>Mục tiêu:</b> ${escapeHtml(mod.target)}</p></aside>
+    </div></div>`;
 }

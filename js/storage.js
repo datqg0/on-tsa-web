@@ -14,15 +14,25 @@ const PROGRESS_KEYS = [
   'essayHistory',     // [ { id, promptId, title, text, provider, model, result, date } ]
   'targetExamDate',   // "2027-06-20"
   'startDate',        // "2026-12-28"
+  'roundId',          // đợt thi đã chọn: 'r1' | 'r2' | 'r3' | 'custom'
+  'skill',            // { "t01": "110100111" } kết quả gần nhất theo chuyên đề, mới nhất ở cuối
+  'mastery',          // { "t01/1": 3 } chuỗi đúng liên tiếp dài nhất khi luyện theo bài
+  'book',             // { "B-t01.1-3": 1 } bài tập trong giáo trình: 1 đúng, 0 sai ở lần làm gần nhất
+  'skipGoc',          // true: đã vững gốc, bỏ phần Lấy gốc khỏi lịch
+  'pace',             // nhịp học: 'cham' tối đa 4 bài một tuần, 'vua' tối đa 7
+  'dayLog',           // { "2026-12-28": { q: 25, review: 4, lesson: 1, exam: 0 } }
+  'updatedAt',        // epoch ms để hợp nhất Google Drive thông minh
 ];
 
-const DEMO_PEERS = [
-  { name: 'Minh Khôi (2k9)', email: '', avatarColor: 0, bestFull: 84, math: 35, reading: 16, science: 33, lessons: 48, isDemo: true },
-  { name: 'Khánh Linh', email: '', avatarColor: 1, bestFull: 79, math: 32, reading: 17, science: 30, lessons: 42, isDemo: true },
-  { name: 'Đức Anh HUST', email: '', avatarColor: 2, bestFull: 74, math: 31, reading: 14, science: 29, lessons: 36, isDemo: true },
-  { name: 'Bảo Ngọc', email: '', avatarColor: 3, bestFull: 68, math: 27, reading: 15, science: 26, lessons: 29, isDemo: true },
-  { name: 'Gia Huy', email: '', avatarColor: 4, bestFull: 61, math: 25, reading: 13, science: 23, lessons: 22, isDemo: true },
-];
+let onProgressSavedCb = null;
+export function setOnProgressSaved(fn) {
+  onProgressSavedCb = fn;
+}
+
+// Ngày theo giờ máy người học (toISOString lệch múi giờ, sáng sớm ở Việt Nam sẽ ra ngày hôm trước)
+export function localDay(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 function emptyProgress() {
   return {
@@ -34,7 +44,15 @@ function emptyProgress() {
     roadmapDone: {},
     essayHistory: [],
     targetExamDate: APP_CONFIG.defaultTargetExamDate,
-    startDate: new Date().toISOString().slice(0, 10),
+    startDate: localDay(),
+    roundId: '',
+    skill: {},
+    mastery: {},
+    book: {},
+    skipGoc: false,
+    pace: 'cham',
+    dayLog: {},
+    updatedAt: 0,
   };
 }
 
@@ -77,22 +95,43 @@ export function loadState() {
   const raw = readRawState();
   const key = ownerKey(raw.user);
   const prog = { ...emptyProgress(), ...(raw.progress[key] || {}) };
+  // Bản cũ đặt sẵn ngày 20/06/2027, không trùng đợt thi nào
+  if (prog.targetExamDate === '2027-06-20') prog.targetExamDate = APP_CONFIG.defaultTargetExamDate;
   return { ...raw, ...prog, ownerKey: key };
 }
 
-function saveState(state) {
+function saveState(state, { silent = false } = {}) {
   const { ownerKey: key, ...rest } = state;
   const mine = {};
   for (const k of PROGRESS_KEYS) {
     mine[k] = rest[k];
     delete rest[k];
   }
+  if (!silent) mine.updatedAt = Date.now();
   rest.progress = { ...rest.progress, [key]: mine };
   try {
     localStorage.setItem(STATE_KEY, JSON.stringify(rest));
   } catch {
     // localStorage đầy hoặc bị khoá
   }
+  if (!silent && rest.user?.provider === 'google' && typeof onProgressSavedCb === 'function') {
+    onProgressSavedCb();
+  }
+}
+
+export function getCurrentProgressSlice() {
+  const s = loadState();
+  const out = {};
+  for (const k of PROGRESS_KEYS) out[k] = s[k];
+  return out;
+}
+
+export function applyMergedProgressSlice(merged) {
+  const s = loadState();
+  for (const k of PROGRESS_KEYS) {
+    if (k in merged) s[k] = merged[k];
+  }
+  saveState(s, { silent: true });
 }
 
 function adoptAnonymousIfEmpty(state, newKey) {
@@ -108,6 +147,7 @@ export function loadSettings() {
   const defaults = {
     provider: 'gemini',
     googleClientId: APP_CONFIG.defaultGoogleClientId || '',
+    proxyUrl: APP_CONFIG.defaultProxyUrl || '',
     providers: {
       gemini: { apiKey: '', model: AI_PROVIDERS.gemini.defaultModel, baseUrl: AI_PROVIDERS.gemini.defaultBaseUrl },
       groq: { apiKey: '', model: AI_PROVIDERS.groq.defaultModel, baseUrl: AI_PROVIDERS.groq.defaultBaseUrl },
@@ -157,6 +197,7 @@ export function getActiveAiConfig() {
     apiKey: (p.apiKey || '').trim(),
     model: (p.model || AI_PROVIDERS[s.provider]?.defaultModel || '').trim(),
     baseUrl: (p.baseUrl || AI_PROVIDERS[s.provider]?.defaultBaseUrl || '').trim(),
+    proxyUrl: (s.proxyUrl || APP_CONFIG.defaultProxyUrl || '').trim(),
   };
 }
 
@@ -181,30 +222,30 @@ export function decodeGoogleJwt(credential) {
   return JSON.parse(jsonText);
 }
 
-export function loginWithGoogleCredential(credential) {
-  const payload = decodeGoogleJwt(credential);
-  if (!payload.sub || !payload.email) {
+export function loginWithGoogleProfile(profile) {
+  if (!profile?.sub || !profile?.email) {
     throw new Error('Không đọc được thông tin tài khoản Google.');
   }
   const raw = readRawState();
   const user = {
-    id: payload.sub,
-    name: payload.name || payload.email.split('@')[0],
-    email: payload.email,
-    picture: payload.picture || '',
+    id: profile.sub,
+    name: profile.name || profile.email.split('@')[0],
+    email: profile.email,
+    picture: profile.picture || '',
     provider: 'google',
-    avatarColor: colorForName(payload.email),
+    avatarColor: colorForName(profile.email),
     signedInAt: Date.now(),
   };
   const newKey = ownerKey(user);
   adoptAnonymousIfEmpty(raw, newKey);
   raw.user = user;
-  try {
-    localStorage.setItem(STATE_KEY, JSON.stringify(raw));
-  } catch {
-    // ignore
-  }
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(raw)); } catch { /* ignore */ }
   return user;
+}
+
+export function loginWithGoogleCredential(credential) {
+  const payload = decodeGoogleJwt(credential);
+  return loginWithGoogleProfile(payload);
 }
 
 export function registerLocalAccount(name, password) {
@@ -262,6 +303,7 @@ export function toggleLessonDone(modId, lessonNum, forceTrue = false) {
   if (forceTrue) s.readLessons[k] = true;
   else if (s.readLessons[k]) delete s.readLessons[k];
   else s.readLessons[k] = true;
+  if (s.readLessons[k]) bumpDay(s, 'lesson');
   saveState(s);
   return !!s.readLessons[k];
 }
@@ -278,23 +320,114 @@ export function recordDrillResult(modId, pct) {
   return s.moduleDrills[modId];
 }
 
-export function recordWrongQuestions(wrongList = [], correctIds = []) {
+// ---------- Sổ lỗi ôn cách quãng ----------
+// Sai -> ôn lại hôm sau. Mỗi lần đúng thì giãn ra 3, 7, 16 ngày; đúng cả bốn lần thì ra khỏi sổ.
+export const REVIEW_GAPS = [1, 3, 7, 16];
+
+function dayStart(offset) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + offset);
+  return d.getTime();
+}
+
+export function isDue(entry, now = Date.now()) {
+  return !entry.due || entry.due <= now;
+}
+
+export function getDueIds(s = loadState()) {
+  return Object.values(s.wrongBook).filter((w) => isDue(w)).sort((a, b) => (a.due || 0) - (b.due || 0)).map((w) => w.id);
+}
+
+function bumpDay(s, field, n = 1) {
+  const k = localDay();
+  const day = { q: 0, review: 0, lesson: 0, exam: 0, ...(s.dayLog[k] || {}) };
+  day[field] += n;
+  s.dayLog = { ...s.dayLog, [k]: day };
+}
+
+// results: [{ q, correct }]. Cập nhật cùng lúc bản đồ năng lực, sổ lỗi và nhật ký ngày.
+export function recordAnswers(results, { reviewing = false } = {}) {
   const s = loadState();
-  for (const id of correctIds) {
-    if (s.wrongBook[id]) delete s.wrongBook[id];
+  for (const { q, correct } of results) {
+    s.skill[q.moduleId] = `${s.skill[q.moduleId] || ''}${correct ? 1 : 0}`.slice(-30);
+    if (q.generated) continue; // câu tự sinh không lưu vào sổ lỗi vì mỗi lần một số khác
+    const prev = s.wrongBook[q.id];
+    if (!correct) {
+      s.wrongBook[q.id] = { id: q.id, section: q.section, moduleId: q.moduleId, reason: prev?.reason || '', count: (prev?.count || 0) + 1, box: 0, due: dayStart(REVIEW_GAPS[0]), lastWrongAt: Date.now() };
+    } else if (prev && isDue(prev)) {
+      const box = (prev.box || 0) + 1;
+      if (box >= REVIEW_GAPS.length) delete s.wrongBook[q.id];
+      else s.wrongBook[q.id] = { ...prev, box, due: dayStart(REVIEW_GAPS[box]) };
+    }
   }
-  for (const item of wrongList) {
-    const prev = s.wrongBook[item.id];
-    s.wrongBook[item.id] = {
-      id: item.id,
-      section: item.section,
-      moduleId: item.moduleId,
-      count: (prev?.count || 0) + 1,
-      lastWrongAt: Date.now(),
-    };
-  }
+  bumpDay(s, 'q', results.length);
+  if (reviewing) bumpDay(s, 'review', results.length);
   saveState(s);
 }
+
+export function setWrongReason(qId, reason) {
+  const s = loadState();
+  if (!s.wrongBook[qId]) return;
+  s.wrongBook[qId].reason = reason;
+  saveState(s);
+}
+
+export function recordMastery(lessonKey, streak) {
+  const s = loadState();
+  if (streak <= (s.mastery[lessonKey] || 0)) return;
+  s.mastery[lessonKey] = streak;
+  if (streak >= 3 && !s.readLessons[lessonKey]) { s.readLessons[lessonKey] = true; bumpDay(s, 'lesson'); }
+  saveState(s);
+}
+
+export function setPref(key, value) {
+  const s = loadState();
+  s[key] = value;
+  saveState(s);
+}
+
+export function recordBook(id, correct) {
+  const s = loadState();
+  s.book = { ...s.book, [id]: correct ? 1 : 0 };
+  saveState(s);
+}
+
+// Tiến độ vở bài tập của một bài học, ids là danh sách mã bài tập
+export function bookProgress(s, ids) {
+  const done = ids.filter((id) => id in s.book).length;
+  return { total: ids.length, done, right: ids.filter((id) => s.book[id] === 1).length };
+}
+
+// Tỉ lệ đúng gần đây của một chuyên đề. Dưới 2 câu thì chưa nói được gì; dưới 5 câu chỉ là ước lượng sơ bộ.
+export function skillOf(s, moduleId) {
+  const h = s.skill[moduleId] || '';
+  const n = h.length;
+  if (n < 2) return { n, pct: null, label: 'Chưa đo', tone: 'none', rough: true };
+  const pct = Math.round((h.split('').filter((c) => c === '1').length / n) * 100);
+  const [label, tone] = pct >= 80 ? ['Vững', 'good'] : pct >= 55 ? ['Đang lên', 'mid'] : ['Cần ôn', 'low'];
+  return { n, pct, label: n < 5 ? `${label} (sơ bộ)` : label, tone, rough: n < 5 };
+}
+
+export function setRound(roundId, dateStr) {
+  const s = loadState();
+  s.roundId = roundId;
+  if (dateStr) s.targetExamDate = dateStr;
+  saveState(s);
+}
+
+// ---------- Bài thi đang làm dở ----------
+const DRAFT_KEY = 'on_tsa_exam_draft_v1';
+export function saveDraft(draft) {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...draft, owner: ownerKey(readRawState().user), savedAt: Date.now() })); } catch { /* bộ nhớ trình duyệt đầy */ }
+}
+export function loadDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    return d && d.owner === ownerKey(readRawState().user) ? d : null;
+  } catch { return null; }
+}
+export function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch { /* bỏ qua */ } }
 
 export function removeWrongQuestion(qId) {
   const s = loadState();
@@ -331,6 +464,7 @@ export function recordExamResult({ examId, title, score100, rawCorrect, total, s
     date: new Date().toISOString(),
   });
   s.examHistory = s.examHistory.slice(0, 40);
+  bumpDay(s, 'exam');
   saveState(s);
   return s.examResults[examId];
 }
@@ -355,40 +489,6 @@ export function saveEssaySubmission(entry) {
   s.essayHistory.unshift({ ...entry, date: new Date().toISOString() });
   s.essayHistory = s.essayHistory.slice(0, 30);
   saveState(s);
-}
-
-export function getLeaderboardRows() {
-  const s = loadState();
-  const rows = DEMO_PEERS.map((p) => ({ ...p, isMe: false }));
-  if (s.user) {
-    const fullEntries = Object.values(s.examResults).filter((r) => r.isFull);
-    let bestFull = 0;
-    let math = 0;
-    let reading = 0;
-    let science = 0;
-    for (const r of fullEntries) {
-      if (r.bestScore >= bestFull) {
-        bestFull = r.bestScore;
-        math = r.sections?.math?.correct || 0;
-        reading = r.sections?.reading?.correct || 0;
-        science = r.sections?.science?.correct || 0;
-      }
-    }
-    rows.push({
-      name: s.user.name,
-      email: s.user.email,
-      picture: s.user.picture,
-      avatarColor: s.user.avatarColor,
-      bestFull,
-      math,
-      reading,
-      science,
-      lessons: Object.keys(s.readLessons).length,
-      isMe: true,
-      isDemo: false,
-    });
-  }
-  return rows.sort((a, b) => (b.bestFull - a.bestFull) || (b.lessons - a.lessons));
 }
 
 export function exportAllDataJson() {

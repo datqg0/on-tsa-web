@@ -64,8 +64,8 @@ export const LESSON_CONTENT = {
       'Liên tục tại $x_0$: $\\lim_{x \\to x_0} f(x) = f(x_0)$.',
     ],
     example: {
-      problem: 'Tìm tập xác định của $y = 2\\sqrt{x} + \\log(3 - x)$.',
-      steps: 'Điều kiện: $x \\ge 0$ và $3 - x > 0 \\Leftrightarrow x < 3$. Kết hợp được $D = [0; 3)$.',
+      problem: 'Tìm tập xác định của $y = \\sqrt{x - 1} + \\log(6 - x)$.',
+      steps: 'Điều kiện: $x - 1 \\ge 0 \\Leftrightarrow x \\ge 1$ và $6 - x > 0 \\Leftrightarrow x < 6$. Kết hợp được $D = [1; 6)$.',
     },
     trap: 'Với hàm $y = \\ln(x^2)$ hay $\\log((x-1)^{2026})$, mũ chẵn làm biểu thức dương với mọi $x \\ne 0$ (hoặc $x \\ne 1$), KHÔNG phải chỉ $(0;+\\infty)$!',
   },
@@ -117,8 +117,8 @@ export const LESSON_CONTENT = {
       'Định lý Newton–Leibniz: $\\int_a^b f(x)\\,dx = F(b) - F(a)$ và $\\int_b^a f(x)\\,dx = -\\int_a^b f(x)\\,dx$.',
     ],
     example: {
-      problem: 'Biết $\\int_a^b f(x)\\,dx = 10$ và $\\int_a^b g(x)\\,dx = 5$. Tính $\\int_a^b [3f(x) - 5g(x)]\\,dx$.',
-      steps: '$3\\cdot 10 - 5\\cdot 5 = 30 - 25 = 5$.',
+      problem: 'Biết $\\int_1^4 f(x)\\,dx = 7$ và $\\int_1^4 g(x)\\,dx = -2$. Tính $\\int_1^4 [2f(x) - 3g(x)]\\,dx$.',
+      steps: '$2\\cdot 7 - 3\\cdot(-2) = 14 + 6 = 20$. Chỗ dễ sai là dấu: trừ đi một số âm thành cộng.',
     },
     trap: 'Cẩn thận khi đề đảo cận tích phân (từ $3$ đến $-1$ thay vì từ $-1$ đến $3$) — rất nhiều bạn mất điểm oan vì quên dấu trừ!',
   },
@@ -235,8 +235,8 @@ export const LESSON_CONTENT = {
       'Hàm $h(t) = A\\cos(\\omega t + \\varphi) + B$ đạt cực đại $A+B$ khi $\\omega t + \\varphi = k2\\pi$.',
     ],
     example: {
-      problem: 'Nếu $\\sin x + \\cos x = \\dfrac{1}{2}$ thì $\\sin 2x$ bằng bao nhiêu?',
-      steps: 'Bình phương hai vế: $1 + \\sin 2x = \\dfrac{1}{4} \\Rightarrow \\sin 2x = -\\dfrac{3}{4}$.',
+      problem: 'Nếu $\\sin x + \\cos x = \\dfrac{1}{5}$ thì $\\sin 2x$ bằng bao nhiêu?',
+      steps: 'Bình phương hai vế: $1 + \\sin 2x = \\dfrac{1}{25} \\Rightarrow \\sin 2x = -\\dfrac{24}{25}$.',
     },
     trap: 'Trong bài toán chu kỳ thủy triều, nhớ kiểm tra thời điểm $t$ phải thuộc $[0; 24]$ giờ trong ngày.',
   },

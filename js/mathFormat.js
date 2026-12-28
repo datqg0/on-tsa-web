@@ -25,26 +25,21 @@ function renderLatex(tex, displayMode = false) {
   return displayMode ? `<div class="math-fallback">${escapeHtml(tex)}</div>` : `<code class="math-fallback">${escapeHtml(tex)}</code>`;
 }
 
-// Render văn bản có chứa $$...$$ (display) và $...$ (inline) mà vẫn chống XSS hoàn toàn.
+// Render văn bản có chứa $$...$$ (display) và $...$ (inline), **đậm**, xuống dòng; vẫn chống XSS.
+// Công thức được cất riêng trước khi xử lí chữ, để <br> và <strong> không chen vào nét vẽ SVG của KaTeX (dấu căn, vectơ).
 export function renderRichText(input = '') {
-  const text = String(input);
-  const pattern = /(\$\$[\s\S]+?\$\$|\$(?!\s)(?:\\.|[^$\n])+?(?<!\s)\$)/g;
-  let out = '';
-  let last = 0;
-  let m;
-  const outBold = (seg) => escapeHtml(seg).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  while ((m = pattern.exec(text)) !== null) {
-    out += outBold(text.slice(last, m.index));
-    const token = m[0];
-    if (token.startsWith('$$')) {
-      out += renderLatex(token.slice(2, -2).trim(), true);
-    } else {
-      out += renderLatex(token.slice(1, -1).trim(), false);
-    }
-    last = m.index + token.length;
-  }
-  out += outBold(text.slice(last));
-  return out.replaceAll('\n', '<br>');
+  // Dấu câu đứng sát sau công thức được đưa vào công thức, nếu không trình duyệt có thể đẩy riêng dấu chấm xuống dòng
+  const pattern = /(\$\$[\s\S]+?\$\$|\$(?!\s)(?:\\.|[^$\n])+?(?<!\s)\$)([.,;:?!)]*)/g;
+  const maths = [];
+  const text = String(input).replace(/\u0001/g, '').replace(pattern, (_, token, tail) => {
+    const block = token.startsWith('$$');
+    maths.push(block ? renderLatex(token.slice(2, -2).trim(), true) : renderLatex(token.slice(1, -1).trim() + (tail && `\\text{${tail}}`), false));
+    return `\u0001${maths.length - 1}\u0001${block ? tail : ''}`;
+  });
+  return escapeHtml(text)
+    .replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>')
+    .replaceAll('\n', '<br>')
+    .replace(/\u0001(\d+)\u0001/g, (_, i) => maths[Number(i)]);
 }
 
 // Render Markdown nhẹ cho phản hồi của AI (escape HTML trước -> chỉ xuất thẻ an toàn)
@@ -176,6 +171,11 @@ export function evaluateQuestion(q, userAnswer) {
   if (q.type === 'mcq') {
     return { answered: true, correct: Number(userAnswer) === Number(q.answer), subCorrect: null };
   }
+  if (q.type === 'multi') {
+    const arr = Array.isArray(userAnswer) ? userAnswer : [];
+    const correct = arr.length === q.answer.length && q.answer.every((i) => arr.includes(i));
+    return { answered: arr.length > 0, correct, subCorrect: null };
+  }
   if (q.type === 'number') {
     return { answered: true, correct: isNumericCorrect(userAnswer, q.answer, q.tol ?? 1e-3), subCorrect: null };
   }
@@ -208,7 +208,10 @@ export function evaluateQuestion(q, userAnswer) {
 export function formatAnswerSummary(q) {
   if (q.type === 'mcq') {
     const letter = String.fromCharCode(65 + Number(q.answer));
-    return `${letter}. ${q.options[q.answer]}`;
+    return letter;
+  }
+  if (q.type === 'multi') {
+    return q.answer.map((i) => String.fromCharCode(65 + i)).join(', ');
   }
   if (q.type === 'number') {
     return q.displayAnswer !== undefined ? String(q.displayAnswer) : String(q.answer);

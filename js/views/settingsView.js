@@ -9,11 +9,11 @@ export function renderSettingsView() {
   const active = s.provider || 'gemini';
 
   return `
-    <div class="crumb"><a href="#/">Trang chủ</a> › <span>Cài đặt AI &amp; Google Login</span></div>
+    
 
     <div class="section-head" style="margin-top:4px;">
       <div>
-        <h1>Cài đặt Trí tuệ nhân tạo &amp; Đăng nhập</h1>
+        <h1>Cài đặt</h1>
         <p>API Key và Google Client ID chỉ lưu cục bộ trong <code>localStorage</code> trình duyệt của bạn — không gửi tới server trung gian.</p>
       </div>
     </div>
@@ -22,7 +22,7 @@ export function renderSettingsView() {
       <!-- Cột trái: Cấu hình AI Providers -->
       <div class="card">
         <h3 style="margin:0 0 12px;font-size:17px;">${icon('key')} Nhà cung cấp AI chấm tự luận &amp; gia sư</h3>
-        <div class="alert alert-info" style="font-size:12.5px;margin-bottom:14px;">
+        <div class="alert alert-info" style="font-size:14px;margin-bottom:14px;">
           Chọn 1 trong 3 nhà cung cấp dưới đây. Nếu chưa nhập API Key, phòng Tự luận vẫn chạy chế độ <strong>chấm sơ bộ cục bộ</strong> để bạn thử ngay.
         </div>
 
@@ -32,8 +32,8 @@ export function renderSettingsView() {
             ${Object.values(AI_PROVIDERS).map((p) => `
               <label class="pill-btn ${active === p.id ? 'active' : ''}" style="text-align:center;display:flex;flex-direction:column;gap:2px;padding:10px 8px;">
                 <input type="radio" name="ai-provider" value="${p.id}" ${active === p.id ? 'checked' : ''} style="display:none;">
-                <span style="font-size:13px;font-weight:700;">${escapeHtml(p.id.toUpperCase())}</span>
-                <small style="font-size:10.5px;opacity:.85;">${escapeHtml(p.badge)}</small>
+                <span style="font-size:14px;font-weight:700;">${escapeHtml(p.id.toUpperCase())}</span>
+                <small style="font-size:14px;opacity:.85;">${escapeHtml(p.badge)}</small>
               </label>
             `).join('')}
           </div>
@@ -46,9 +46,9 @@ export function renderSettingsView() {
             <div class="provider-pane" data-pane="${p.id}" ${hidden} style="border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--surface-alt);margin-bottom:12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
                 <strong>${escapeHtml(p.label)}</strong>
-                <a href="${p.docsUrl}" target="_blank" rel="noreferrer" style="font-size:12px;">Lấy API key / tài liệu ↗</a>
+                <a href="${p.docsUrl}" target="_blank" rel="noreferrer" style="font-size:14px;">Lấy API key / tài liệu</a>
               </div>
-              <p style="margin:0 0 10px;font-size:12px;color:var(--text-muted);">${escapeHtml(p.note)}</p>
+              <p style="margin:0 0 10px;font-size:14px;color:var(--text-muted);">${escapeHtml(p.note)}</p>
 
               <div class="form-field">
                 <label>API Key / Token</label>
@@ -71,18 +71,30 @@ export function renderSettingsView() {
           `;
         }).join('')}
 
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
           <button type="button" class="btn btn-primary" id="btn-save-ai">${icon('check')} Lưu cấu hình AI</button>
           <button type="button" class="btn btn-outline" id="btn-test-ai">${icon('sparkle')} Test kết nối AI</button>
         </div>
-        <div id="ai-test-result" style="margin-top:10px;"></div>
+        <div id="ai-test-result" style="margin-bottom:14px;"></div>
+
+        <div style="border-top:1px solid var(--border);padding-top:14px;">
+          <h4 style="margin:0 0 6px;font-size:14.5px;">Tùy chọn dùng AI không lộ key trên GitHub Pages (Cloudflare Worker Proxy)</h4>
+          <p style="margin:0 0 8px;font-size:12px;color:var(--text-muted);">
+            GitHub Pages chỉ phục vụ file công khai nên <strong>không được nhúng API key vào repo</strong>. Để cả lớp dùng chung AI miễn phí mà key vẫn bí mật 100%, deploy sẵn file <code>worker/ai-proxy.js</code> lên Cloudflare Workers (0đ, 100k req/ngày) rồi dán URL vào đây:
+          </p>
+          <div class="form-field" style="margin-bottom:8px;">
+            <label for="cfg-proxy-url">Cloudflare Worker AI Proxy URL (tùy chọn)</label>
+            <input type="url" id="cfg-proxy-url" value="${escapeHtml(s.proxyUrl || '')}" placeholder="https://on-tsa-ai-proxy.your-name.workers.dev">
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-save-proxy">Lưu Proxy URL</button>
+        </div>
       </div>
 
       <!-- Cột phải: Google OAuth + Backup -->
       <div style="display:flex;flex-direction:column;gap:16px;">
         <div class="card">
           <h3 style="margin:0 0 8px;font-size:16px;">${icon('google')} Cấu hình Google Login</h3>
-          <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-muted);">
+          <p style="margin:0 0 10px;font-size:14px;color:var(--text-muted);">
             Tạo OAuth 2.0 Web Client ID trên Google Cloud Console, thêm domain hiện tại (<code>${escapeHtml(location.origin)}</code>) vào <em>Authorized JavaScript origins</em>, rồi dán vào đây:
           </p>
           <div class="form-field">
@@ -94,7 +106,7 @@ export function renderSettingsView() {
 
         <div class="card">
           <h3 style="margin:0 0 8px;font-size:16px;">${icon('download')} Sao lưu &amp; Khôi phục tiến độ</h3>
-          <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">Xuất toàn bộ lịch sử thi, lộ trình 1 năm, sổ lỗi sai và bài tự luận thành file JSON để chuyển sang máy khác.</p>
+          <p style="margin:0 0 12px;font-size:14px;color:var(--text-muted);">Xuất toàn bộ lịch sử thi, lộ trình, sổ lỗi sai và bài tự luận thành file JSON để chuyển sang máy khác.</p>
           <div style="display:flex;flex-direction:column;gap:8px;">
             <button type="button" class="btn btn-outline btn-sm" id="btn-export-json">${icon('download')} Tải xuống bản sao lưu (.json)</button>
             <label class="btn btn-outline btn-sm" style="cursor:pointer;">
