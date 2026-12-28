@@ -1,0 +1,10 @@
+# Ignore source PDFs and local caches
+*.pdf
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.env
+.env.*
+validation_report.json

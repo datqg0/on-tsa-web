@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="ÔnTSA.vn — Luyện thi Đánh giá tư duy (TSA) ĐHBK Hà Nội từ gốc đến nâng cao. Lộ trình 1 năm chi tiết, 3 đề thi thật 100 câu khóa giờ 3 phần, giải thích rõ ràng và AI Gemini/Groq/Kiro chấm tự luận.">
+  <meta name="theme-color" content="#1366e6">
+  <title>ÔnTSA.vn · Luyện thi Đánh giá tư duy TSA từ gốc đến 90+</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%231565e8'/%3E%3Cpath d='M9 24l6-10 5 7 4-6 4 9H9z' fill='%23f97316'/%3E%3Ccircle cx='25' cy='11' r='3.5' fill='%23fcd34d'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Bỏ qua tới nội dung chính</a>
+
+  <!-- Thanh rail xanh cố định bên trái (phong cách Moon.vn) -->
+  <aside class="sidebar" aria-label="Điều hướng ứng dụng">
+    <a class="sb-avatar" href="#/dang-nhap" id="sb-avatar" title="Tài khoản / Đăng nhập Google">
+      <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </a>
+
+    <nav class="sb-nav">
+      <a href="#/" data-sb="home" title="Trang chủ & Khóa học">
+        <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M6.5 19H20v2H6.5"/></svg>
+        <span class="sb-lbl-lg">Khóa học của tôi</span><span class="sb-lbl-sm">Học tập</span>
+      </a>
+      <a href="#/lo-trinh" data-sb="roadmap" title="Lộ trình 1 năm (52 tuần)">
+        <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"/></svg>
+        <span class="sb-lbl-lg">Lộ trình 1 năm</span><span class="sb-lbl-sm">Lộ trình</span>
+      </a>
+      <a href="#/luyen-tap" data-sb="practice" title="Luyện tập tăng cường & Sổ lỗi">
+        <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12l1.5 1.5L14 10M9 17h6"/></svg>
+        <span class="sb-lbl-lg">Luyện tập tăng cường</span><span class="sb-lbl-sm">Luyện tập</span>
+      </a>
+      <a href="#/phong-thi" data-sb="exam" title="Phòng thi thật TSA 100 câu">
+        <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M19 5l1.5 1.5"/></svg>
+        <span class="sb-lbl-lg">Phòng thi thật</span><span class="sb-lbl-sm">Thi thật</span>
+      </a>
+      <a href="#/tu-luan" data-sb="essay" title="Chấm tự luận bằng AI Gemini / Groq / Kiro">
+        <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span class="sb-lbl-lg">Tự luận AI</span><span class="sb-lbl-sm">Tự luận</span>
+      </a>
+      <a href="#/bao-cao" data-sb="report" title="Báo cáo tiến độ & Xếp hạng">
+        <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>
+        <span class="sb-lbl-lg">Báo cáo</span><span class="sb-lbl-sm">Báo cáo</span>
+      </a>
+    </nav>
+
+    <div class="sb-bottom">
+      <a href="#/cai-dat" data-sb="settings" title="Cài đặt AI API & Google Login">
+        <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Cài đặt</span>
+      </a>
+      <a href="#/huong-dan" data-sb="guide" title="Cấu trúc thi TSA & Hướng dẫn">
+        <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+        <span>Hỗ trợ</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Khung nội dung chính -->
+  <div class="app-shell">
+    <!-- Header trắng cố định phía trên (phong cách Moon.vn) -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#/" aria-label="ÔnTSA.vn Trang chủ">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="28" height="28">
+              <rect width="28" height="28" rx="8" fill="#1565e8"/>
+              <path d="M6 19.5l5-8.5 4 6 3.5-5 3.5 7.5H6z" fill="#fff"/>
+              <circle cx="20.5" cy="8.5" r="2.8" fill="#f97316"/>
+            </svg>
+          </span>
+          <span class="brand-word">ÔnTSA<span class="dot">.vn</span></span>
+        </a>
+
+        <form class="search-box" id="global-search-form" role="search">
+          <svg viewBox="0 0 24 24" class="ic search-ic" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="global-search-input" placeholder="Tìm ID: T01, ĐH01, TSA-01..." autocomplete="off" aria-label="Tìm mã bài hoặc từ khóa">
+          <div class="search-results" id="search-results" hidden></div>
+        </form>
+
+        <nav class="topnav" aria-label="Điều hướng chính">
+          <a href="#/" data-nav="home">Trang chủ</a>
+          <a href="#/lo-trinh" data-nav="roadmap">Lộ trình 1 năm</a>
+          <a href="#/phong-thi" data-nav="exam">Phòng thi thật</a>
+          <a href="#/tu-luan" data-nav="essay">Tự luận AI</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <a class="btn-ai-pill" href="#/cai-dat" id="header-ai-badge" title="Cấu hình API Gemini / Groq / Kiro">
+            <span class="ai-dot" id="ai-status-dot"></span>
+            <span id="ai-status-text" class="ai-txt-lg">Cấu hình AI</span>
+            <span class="ai-txt-sm">AI</span>
+          </a>
+          <div id="header-auth">
+            <a class="btn btn-primary btn-sm" href="#/dang-nhap">Đăng nhập</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-content" tabindex="-1">
+      <div class="loading-box">Đang tải ÔnTSA.vn...</div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-grid">
+        <div>
+          <div class="brand footer-brand">
+            <span class="brand-word">ÔnTSA<span class="dot">.vn</span></span>
+          </div>
+          <p class="footer-text">Nền tảng tự luyện Đánh giá tư duy (TSA — ĐHBK Hà Nội) từ mất gốc đến 90+. Đề bài và đáp án được kiểm chứng tự động bằng Python &amp; SymPy.</p>
+          <div class="footer-chips">
+            <span class="chip chip-green">Miễn phí 100%</span>
+            <span class="chip chip-blue">300+ câu thi thật</span>
+            <span class="chip chip-orange">AI chấm tự luận</span>
+          </div>
+        </div>
+        <div>
+          <h4>CHƯƠNG TRÌNH ÔN TSA</h4>
+          <ul class="footer-links">
+            <li><a href="#/chuyen-de/toan">Tư duy Toán học (40đ · 60 phút)</a></li>
+            <li><a href="#/chuyen-de/doc-hieu">Tư duy Đọc hiểu (20đ · 30 phút)</a></li>
+            <li><a href="#/chuyen-de/khoa-hoc">Tư duy Khoa học (40đ · 60 phút)</a></li>
+            <li><a href="#/tu-luan">Tự luận &amp; Phản biện với AI</a></li>
+            <li><a href="#/lo-trinh">Lộ trình 1 năm (52 tuần)</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>CÔNG CỤ &amp; HỖ TRỢ</h4>
+          <ul class="footer-links">
+            <li><a href="#/phong-thi">Phòng thi thử khóa giờ 3 phần</a></li>
+            <li><a href="#/luyen-tap">Luyện tập tăng cường &amp; Sổ lỗi sai</a></li>
+            <li><a href="#/cai-dat">Cấu hình Gemini / Groq / Kiro &amp; Google Login</a></li>
+            <li><a href="#/bao-cao">Báo cáo tiến độ &amp; Sao lưu dữ liệu</a></li>
+            <li><a href="#/huong-dan">Hướng dẫn cấu trúc TSA &amp; Deploy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Copyright © 2026 ÔnTSA.vn — Tài liệu tự luyện độc lập hướng tới kỳ thi TSA ĐHBKHN.</span>
+        <span>Hỗ trợ API: Google Gemini · Groq · Kiro (OpenAI-compatible)</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Nút nổi lên đầu trang -->
+  <button type="button" id="btn-top" class="btn-top" aria-label="Lên đầu trang" hidden>
+    <svg viewBox="0 0 24 24" class="ic"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <!-- Toast thông báo -->
+  <div id="toast-host" class="toast-host" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
